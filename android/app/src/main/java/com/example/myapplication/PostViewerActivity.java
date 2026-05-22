@@ -1,5 +1,6 @@
 package com.example.myapplication;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -39,6 +40,7 @@ import java.util.UUID;
 
 import dao.model.Message;
 import dao.model.Post;
+import dao.model.User;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -46,6 +48,7 @@ public class PostViewerActivity extends AppCompatActivity {
     public static final String EXTRA_POST_ID = "post_id";
 
     private TextView textPostViewerMode;
+    private TextView textPostViewerAuthorAvatar;
     private TextView textPostViewerForum;
     private TextView textPostViewerMeta;
     private TextView textPostViewerTitle;
@@ -53,11 +56,13 @@ public class PostViewerActivity extends AppCompatActivity {
     private TextView textPostViewerState;
     private TextView textPostViewerScore;
     private TextView textPostViewerCommentsCount;
+    private TextView textPostViewerBookmarkCount;
     private TextView textCommentsEmpty;
-    private ImageView imagePostViewerCommunityAvatar;
     private ImageView imagePostViewerAttachment;
     private ImageButton buttonPostUpvote;
     private ImageButton buttonPostDownvote;
+    private ImageView imagePostBookmarkIcon;
+    private LinearLayout buttonPostBookmark;
     private LinearLayout buttonPostComments;
     private LinearLayout layoutPostViewerHeaderCard;
     private Button buttonBack;
@@ -124,6 +129,7 @@ public class PostViewerActivity extends AppCompatActivity {
         });
 
         textPostViewerMode = findViewById(R.id.textPostViewerMode);
+        textPostViewerAuthorAvatar = findViewById(R.id.textPostViewerAuthorAvatar);
         textPostViewerForum = findViewById(R.id.textPostViewerForum);
         textPostViewerMeta = findViewById(R.id.textPostViewerMeta);
         textPostViewerTitle = findViewById(R.id.textPostViewerTitle);
@@ -131,13 +137,15 @@ public class PostViewerActivity extends AppCompatActivity {
         textPostViewerState = findViewById(R.id.textPostViewerState);
         textPostViewerScore = findViewById(R.id.textPostViewerScore);
         textPostViewerCommentsCount = findViewById(R.id.textPostViewerCommentsCount);
+        textPostViewerBookmarkCount = findViewById(R.id.textPostViewerBookmarkCount);
         textCommentsEmpty = findViewById(R.id.textCommentsEmpty);
-        imagePostViewerCommunityAvatar = findViewById(R.id.imagePostViewerCommunityAvatar);
         imagePostViewerAttachment = findViewById(R.id.imagePostViewerAttachment);
         buttonPostComments = findViewById(R.id.textPostViewerComments);
         layoutPostViewerHeaderCard = findViewById(R.id.layoutPostViewerHeaderCard);
         buttonPostUpvote = findViewById(R.id.buttonPostUpvote);
         buttonPostDownvote = findViewById(R.id.buttonPostDownvote);
+        buttonPostBookmark = findViewById(R.id.buttonPostBookmark);
+        imagePostBookmarkIcon = findViewById(R.id.imagePostBookmarkIcon);
         buttonBack = findViewById(R.id.buttonBack);
         buttonPostMenu = findViewById(R.id.buttonPostMenu);
         postViewerScroll = findViewById(R.id.postViewerScroll);
@@ -166,6 +174,13 @@ public class PostViewerActivity extends AppCompatActivity {
             }
         });
         buttonPostComments.setOnClickListener(v -> showReplyDialog(rootMessage));
+        textPostViewerMeta.setOnClickListener(v -> openUserProfile(post == null ? null : post.poster));
+        buttonPostBookmark.setOnClickListener(v -> {
+            if (AppData.togglePostBookmark(post)) {
+                refreshUi();
+                animateVote(imagePostBookmarkIcon);
+            }
+        });
     }
 
     @Override
@@ -190,7 +205,11 @@ public class PostViewerActivity extends AppCompatActivity {
         rootMessage = AppData.getRootMessage(post);
         textPostViewerMode.setText(AppData.getCurrentModeLabel(this));
         textPostViewerForum.setText(AppData.getPostCommunityLabel(this, post));
-        imagePostViewerCommunityAvatar.setImageResource(AppData.getPostCommunityAvatarResId(post));
+        GradientDrawable authorAvatarBg = new GradientDrawable();
+        authorAvatarBg.setShape(GradientDrawable.OVAL);
+        authorAvatarBg.setColor(AppData.getAvatarColor(this, post.poster));
+        textPostViewerAuthorAvatar.setBackground(authorAvatarBg);
+        textPostViewerAuthorAvatar.setText(AppData.getAvatarLetter(post.poster));
         textPostViewerMeta.setText(getString(
                 R.string.message_author_line,
                 AppData.getDisplayName(this, post.poster),
@@ -212,6 +231,7 @@ public class PostViewerActivity extends AppCompatActivity {
             imagePostViewerAttachment.setVisibility(View.VISIBLE);
         }
         textPostViewerCommentsCount.setText(AppData.getPostReplyCountLabel(this, post));
+        textPostViewerBookmarkCount.setText(AppData.getPostBookmarkCountLabel(this, post));
         textPostViewerScore.setText(String.valueOf(AppData.getPostVoteScore(post)));
         updatePostVoteColors();
 
@@ -237,8 +257,18 @@ public class PostViewerActivity extends AppCompatActivity {
             }
             refreshUi();
         });
+        adapter.setOnUserClickListener(this::openUserProfile);
         recyclerMessages.setAdapter(adapter);
         scrollToPendingReply(messages);
+    }
+
+    private void openUserProfile(UUID userId) {
+        if (userId == null) {
+            return;
+        }
+        Intent intent = new Intent(this, UserProfileActivity.class);
+        intent.putExtra(UserProfileActivity.EXTRA_USER_ID, userId.toString());
+        startActivity(intent);
     }
 
     private void updatePostVoteColors() {
@@ -255,6 +285,13 @@ public class PostViewerActivity extends AppCompatActivity {
         buttonPostDownvote.setImageResource(voteDirection < 0
                 ? R.drawable.ic_vote_down_filled_24
                 : R.drawable.ic_vote_down_outline_24);
+        boolean bookmarked = AppData.hasBookmarkedPost(post);
+        imagePostBookmarkIcon.setImageResource(bookmarked
+                ? R.drawable.ic_bookmark_filled_24
+                : R.drawable.ic_bookmark_24);
+        imagePostBookmarkIcon.setColorFilter(bookmarked
+                ? ContextCompat.getColor(this, R.color.rank_gold)
+                : ContextCompat.getColor(this, R.color.ink_primary));
         boolean activeAction = AppData.isAdminMode() ? AppData.isHidden(rootMessage) : AppData.hasCurrentUserReported(rootMessage);
         if (AppData.isAdminMode()) {
             buttonPostMenu.setImageResource(R.drawable.ic_hidden_24);
@@ -403,6 +440,10 @@ public class PostViewerActivity extends AppCompatActivity {
         buttonAttachImage.setOnClickListener(v -> pickReplyImageLauncher.launch("image/*"));
         toolsRow.addView(buttonAttachImage);
 
+        ImageButton buttonMentionFriend = createReplyToolButton(R.drawable.ic_at_24, R.string.action_mention_friend);
+        buttonMentionFriend.setOnClickListener(v -> showMentionDialog(input));
+        toolsRow.addView(buttonMentionFriend);
+
         Space toolsSpacer = new Space(this);
         toolsRow.addView(toolsSpacer, new LinearLayout.LayoutParams(0, 1, 1));
 
@@ -452,10 +493,6 @@ public class PostViewerActivity extends AppCompatActivity {
             activeReplySendButton = null;
             selectedReplyImageUri = null;
         });
-        dialog.setOnDismissListener(unused -> {
-            activeReplyImagePreview = null;
-            selectedReplyImageUri = null;
-        });
         dialog.show();
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -474,6 +511,30 @@ public class PostViewerActivity extends AppCompatActivity {
         params.setMarginEnd(dp(8));
         button.setLayoutParams(params);
         return button;
+    }
+
+    private void showMentionDialog(EditText input) {
+        ArrayList<User> followed = AppData.getFollowedPeople();
+        if (followed.isEmpty()) {
+            Toast.makeText(this, R.string.toast_follow_someone_first, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String[] labels = new String[followed.size()];
+        for (int i = 0; i < followed.size(); i++) {
+            labels[i] = "@" + followed.get(i).username();
+        }
+        new MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_App_MaterialAlertDialog)
+                .setTitle(R.string.action_mention_friend)
+                .setItems(labels, (dialog, which) -> insertMention(input, labels[which]))
+                .show();
+    }
+
+    private void insertMention(EditText input, String mention) {
+        int start = Math.max(input.getSelectionStart(), 0);
+        String prefix = start > 0 ? " " : "";
+        input.getText().insert(start, prefix + mention + " ");
+        input.requestFocus();
     }
 
     private void updateReplySendState(TextView buttonSend, EditText input) {

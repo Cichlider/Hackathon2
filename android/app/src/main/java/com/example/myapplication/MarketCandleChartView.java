@@ -17,7 +17,6 @@ public class MarketCandleChartView extends View {
     private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint gainPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint lossPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private final ArrayList<CampusMarketRepository.MarketCandle> candles = new ArrayList<>();
 
@@ -47,8 +46,6 @@ public class MarketCandleChartView extends View {
         lossPaint.setStrokeWidth(dp(2));
         lossPaint.setColor(ContextCompat.getColor(getContext(), R.color.market_loss));
 
-        labelPaint.setColor(ContextCompat.getColor(getContext(), R.color.ink_secondary));
-        labelPaint.setTextSize(dp(12));
     }
 
     public void setCandles(List<CampusMarketRepository.MarketCandle> values) {
@@ -83,7 +80,7 @@ public class MarketCandleChartView extends View {
             min -= 1;
         }
 
-        drawGrid(canvas, left, top, right, bottom, max, min);
+        drawGrid(canvas, left, top, right, bottom);
 
         float slotWidth = (right - left) / Math.max(1, candles.size());
         float bodyWidth = Math.min(dp(18), slotWidth * 0.52f);
@@ -110,15 +107,12 @@ public class MarketCandleChartView extends View {
         }
     }
 
-    private void drawGrid(Canvas canvas, float left, float top, float right, float bottom, int max, int min) {
+    private void drawGrid(Canvas canvas, float left, float top, float right, float bottom) {
         float middle = top + ((bottom - top) / 2f);
         canvas.drawRoundRect(new RectF(left, top, right, bottom), dp(20), dp(20), gridPaint);
         canvas.drawLine(left + dp(12), top + dp(24), right - dp(12), top + dp(24), gridPaint);
         canvas.drawLine(left + dp(12), middle, right - dp(12), middle, gridPaint);
         canvas.drawLine(left + dp(12), bottom - dp(18), right - dp(12), bottom - dp(18), gridPaint);
-        canvas.drawText(String.valueOf(max), left + dp(16), top + dp(18), labelPaint);
-        canvas.drawText(String.valueOf(min), left + dp(16), bottom - dp(2), labelPaint);
-        canvas.drawText(String.valueOf(candles.get(candles.size() - 1).close), right - dp(44), top + dp(18), labelPaint);
     }
 
     private float valueToY(int value, int min, int max, float top, float chartHeight) {

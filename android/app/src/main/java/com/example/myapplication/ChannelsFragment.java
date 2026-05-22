@@ -6,6 +6,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.Gravity;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.content.Context;
@@ -16,6 +17,8 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -44,8 +47,10 @@ public class ChannelsFragment extends Fragment implements RefreshablePage {
     private ImageButton buttonClearSearch;
     private ImageButton buttonChannelsDrawer;
     private RecyclerView recyclerPosts;
+    private RadioGroup radioChannelCategories;
     private String currentForumKey;
     private String searchQuery = "";
+    private String selectedCategory = "";
 
     @Nullable
     @Override
@@ -71,6 +76,7 @@ public class ChannelsFragment extends Fragment implements RefreshablePage {
         inputChannelSearch = view.findViewById(R.id.inputChannelSearch);
         buttonClearSearch = view.findViewById(R.id.buttonClearSearch);
         recyclerPosts = view.findViewById(R.id.recyclerPosts);
+        radioChannelCategories = view.findViewById(R.id.radioChannelCategories);
         buttonChannelsDrawer = view.findViewById(R.id.buttonChannelsDrawer);
         ImageButton buttonCreatePost = view.findViewById(R.id.buttonCreatePost);
 
@@ -152,11 +158,17 @@ public class ChannelsFragment extends Fragment implements RefreshablePage {
         applyHeaderTheme(selectedForumKey);
         inputChannelSearch.setHint(getString(R.string.search_channel_hint, AppData.getSelectedForumLabel(requireContext())));
         buttonClearSearch.setVisibility(searchQuery.trim().isEmpty() ? View.GONE : View.VISIBLE);
+        refreshCategoryFilters();
 
         ArrayList<Post> posts = AppData.searchPosts(requireContext(), searchQuery);
+        if (!selectedCategory.isEmpty() && !selectedCategory.equals(getString(R.string.category_all))) {
+            posts.removeIf(post -> !selectedCategory.equals(AppData.getPostCategory(requireContext(), post)));
+        }
         PostAdapter adapter = new PostAdapter(posts);
         adapter.setOnClickListener(this::openPost);
         adapter.setOnVoteClickListener((post, direction) -> AppData.togglePostVote(post, direction));
+        adapter.setOnBookmarkClickListener(AppData::togglePostBookmark);
+        adapter.setOnUserClickListener(this::openUserProfile);
         recyclerPosts.setAdapter(adapter);
 
         boolean empty = posts.isEmpty();
@@ -180,6 +192,77 @@ public class ChannelsFragment extends Fragment implements RefreshablePage {
         Intent intent = new Intent(requireContext(), PostViewerActivity.class);
         intent.putExtra(PostViewerActivity.EXTRA_POST_ID, post.id.toString());
         startActivity(intent);
+    }
+
+    private void openUserProfile(java.util.UUID userId) {
+        if (!isAdded() || userId == null) {
+            return;
+        }
+        Intent intent = new Intent(requireContext(), UserProfileActivity.class);
+        intent.putExtra(UserProfileActivity.EXTRA_USER_ID, userId.toString());
+        startActivity(intent);
+    }
+
+    private void refreshCategoryFilters() {
+        if (radioChannelCategories == null) {
+            return;
+        }
+        ArrayList<String> categories = AppData.getPostCategories(requireContext());
+        if (selectedCategory.isEmpty() || !categories.contains(selectedCategory)) {
+            selectedCategory = getString(R.string.category_all);
+        }
+        radioChannelCategories.setOnCheckedChangeListener(null);
+        radioChannelCategories.removeAllViews();
+        boolean firstCategory = true;
+        for (String category : categories) {
+            RadioButton button = new RadioButton(requireContext());
+            button.setId(View.generateViewId());
+            button.setText(category);
+            button.setButtonDrawable(null);
+            button.setGravity(Gravity.CENTER);
+            button.setMinWidth(dp(76));
+            button.setPadding(dp(16), 0, dp(16), 0);
+            button.setTextColor(ContextCompat.getColor(requireContext(), R.color.ink_primary));
+            button.setTextSize(15);
+            button.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            RadioGroup.LayoutParams params = new RadioGroup.LayoutParams(
+                    RadioGroup.LayoutParams.WRAP_CONTENT,
+                    RadioGroup.LayoutParams.MATCH_PARENT
+            );
+            if (!firstCategory) {
+                params.setMarginStart(dp(8));
+            }
+            radioChannelCategories.addView(button, params);
+            firstCategory = false;
+            if (category.equals(selectedCategory)) {
+                button.setChecked(true);
+            }
+            styleCategoryButton(button, category.equals(selectedCategory));
+        }
+        radioChannelCategories.setOnCheckedChangeListener((group, checkedId) -> {
+            RadioButton checked = group.findViewById(checkedId);
+            if (checked != null) {
+                selectedCategory = checked.getText().toString();
+                refreshContent();
+            }
+        });
+    }
+
+    private void styleCategoryButton(RadioButton button, boolean selected) {
+        GradientDrawable background = new GradientDrawable();
+        background.setShape(GradientDrawable.RECTANGLE);
+        background.setCornerRadius(dp(999));
+        background.setColor(selected
+                ? Color.argb(170, 232, 236, 243)
+                : Color.argb(74, 255, 255, 255));
+        background.setStroke(dp(1), selected
+                ? ContextCompat.getColor(requireContext(), R.color.tab_bar_stroke)
+                : Color.argb(128, 226, 229, 234));
+        button.setBackground(background);
+        button.setTextColor(ContextCompat.getColor(
+                requireContext(),
+                selected ? R.color.ink_primary : R.color.ink_secondary
+        ));
     }
 
     private MainActivity host() {

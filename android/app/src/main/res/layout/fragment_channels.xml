@@ -79,7 +79,8 @@
                     android:paddingBottom="8dp"
                     android:textAppearance="?attr/textAppearanceTitleSmall"
                     android:textColor="@color/nav_active"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <LinearLayout
@@ -134,6 +135,20 @@
                     android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <RadioGroup
+                android:id="@+id/radioChannelCategories"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
 
         <LinearLayout
             android:id="@+id/layoutSearchAssistant"

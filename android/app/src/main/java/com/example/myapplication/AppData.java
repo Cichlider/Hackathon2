@@ -34,12 +34,25 @@ public final class AppData {
     public static final String FORUM_USYD = "usyd";
     public static final String FORUM_UM = "um";
 
-    private static final List<String> FORUM_ORDER = Arrays.asList(
+    private static final List<String> FORUM_ORDER = new ArrayList<>(Arrays.asList(
             FORUM_ANU,
             FORUM_UNSW,
             FORUM_USYD,
             FORUM_UM
-    );
+    ));
+    private static final Map<String, String> CUSTOM_FORUM_LABELS = new HashMap<>();
+
+    public static void addCustomForum(String label) {
+        String key = "custom_" + label.toLowerCase(Locale.getDefault()).replaceAll("[^a-z0-9]", "_");
+        if (!FORUM_ORDER.contains(key)) {
+            FORUM_ORDER.add(key);
+            CUSTOM_FORUM_LABELS.put(key, label);
+        }
+    }
+
+    public static boolean isCustomForum(String forumKey) {
+        return CUSTOM_FORUM_LABELS.containsKey(forumKey);
+    }
 
     private static final TimestampFormatter TIMESTAMP_FORMATTER = new TimestampFormatterTimeSinceEnglish();
 
@@ -48,8 +61,13 @@ public final class AppData {
     private static final Map<UUID, MessageMeta> MESSAGE_META = new HashMap<>();
     private static final Map<UUID, String> MESSAGE_IMAGE_URIS = new HashMap<>();
     private static final Map<UUID, Integer> POST_TOP_RANKS = new HashMap<>();
+    private static final Map<UUID, String> POST_CATEGORIES = new HashMap<>();
+    private static final Map<UUID, Integer> BASE_BOOKMARKS = new HashMap<>();
     private static final Map<VoteTarget, Integer> BASE_VOTES = new HashMap<>();
     private static final Map<UserVoteKey, Integer> USER_VOTES = new HashMap<>();
+    private static final Set<UUID> FOLLOWED_USERS = new HashSet<>();
+    private static final Set<UUID> BOOKMARKED_POSTS = new HashSet<>();
+    private static final ArrayList<AppNotification> SEEDED_NOTIFICATIONS = new ArrayList<>();
 
     private static boolean populated;
     private static boolean adminMode;
@@ -88,11 +106,17 @@ public final class AppData {
         MESSAGE_META.clear();
         MESSAGE_IMAGE_URIS.clear();
         POST_TOP_RANKS.clear();
+        POST_CATEGORIES.clear();
+        BASE_BOOKMARKS.clear();
         BASE_VOTES.clear();
         USER_VOTES.clear();
+        FOLLOWED_USERS.clear();
+        BOOKMARKED_POSTS.clear();
+        SEEDED_NOTIFICATIONS.clear();
 
         seedUsers();
         seedForumThreads();
+        seedSocialState();
         seedModerationState();
 
         adminMode = false;
@@ -103,6 +127,11 @@ public final class AppData {
 
     public static boolean isAdminMode() {
         return adminMode;
+    }
+
+    public static void setAdminMode(boolean isAdminMode) {
+        ensurePopulated();
+        adminMode = isAdminMode;
     }
 
     public static void toggleViewerMode() {
@@ -116,7 +145,7 @@ public final class AppData {
 
     public static void setSelectedForum(String forumKey) {
         ensurePopulated();
-        if (FORUM_ORDER.contains(forumKey)) {
+        if (FORUM_ORDER.contains(forumKey) || CUSTOM_FORUM_LABELS.containsKey(forumKey)) {
             selectedForumKey = forumKey;
         }
     }
@@ -144,6 +173,9 @@ public final class AppData {
     }
 
     public static String getForumLabel(Context context, String forumKey) {
+        if (CUSTOM_FORUM_LABELS.containsKey(forumKey)) {
+            return CUSTOM_FORUM_LABELS.get(forumKey);
+        }
         if (FORUM_UNSW.equals(forumKey)) {
             return context.getString(R.string.forum_unsw_label);
         }
@@ -227,6 +259,38 @@ public final class AppData {
         ArrayList<Post> filtered = new ArrayList<>();
         for (Post post : posts) {
             if (matchesPostSearch(context, post, normalizedQuery)) {
+                filtered.add(post);
+            }
+        }
+        return filtered;
+    }
+
+    public static ArrayList<String> getPostCategories(Context context) {
+        ensurePopulated();
+        ArrayList<String> categories = new ArrayList<>();
+        categories.add(context.getString(R.string.category_all));
+        for (String fallback : defaultCategories(context)) {
+            if (!categories.contains(fallback)) {
+                categories.add(fallback);
+            }
+        }
+        for (Post post : getPosts()) {
+            String category = getPostCategory(context, post);
+            if (!category.trim().isEmpty() && !categories.contains(category)) {
+                categories.add(category);
+            }
+        }
+        return categories;
+    }
+
+    public static ArrayList<Post> filterPostsByCategory(Context context, String category) {
+        ArrayList<Post> posts = getPosts();
+        if (category == null || category.equals(context.getString(R.string.category_all))) {
+            return posts;
+        }
+        ArrayList<Post> filtered = new ArrayList<>();
+        for (Post post : posts) {
+            if (category.equals(getPostCategory(context, post))) {
                 filtered.add(post);
             }
         }
@@ -404,6 +468,15 @@ public final class AppData {
         return ellipsize(getPostBody(post), 220);
     }
 
+    public static String getPostCategory(Context context, Post post) {
+        ensurePopulated();
+        String category = post == null ? null : POST_CATEGORIES.get(post.id);
+        if (category == null || category.trim().isEmpty()) {
+            return context.getString(R.string.category_study);
+        }
+        return category;
+    }
+
     public static String getPostTimestampLabel(Post post) {
         Message rootMessage = getRootMessage(post);
         return rootMessage == null ? "" : formatTimestamp(rootMessage.timestamp());
@@ -538,11 +611,22 @@ public final class AppData {
     }
 
     public static ArrayList<AppNotification> getNotifications(Context context) {
+        return getNotifications(context, NotificationType.ALL);
+    }
+
+    public static ArrayList<AppNotification> getNotifications(Context context, NotificationType filterType) {
         ensurePopulated();
         ArrayList<AppNotification> notifications = new ArrayList<>();
         User currentUser = getCurrentUser();
         if (currentUser == null) {
             return notifications;
+        }
+
+        for (AppNotification notification : SEEDED_NOTIFICATIONS) {
+            if (currentUser.id().equals(notification.recipientId())
+                    && (filterType == NotificationType.ALL || filterType == notification.type())) {
+                notifications.add(notification);
+            }
         }
 
         Iterator<Post> postIterator = PostDAO.getInstance().getAll();
@@ -563,15 +647,35 @@ public final class AppData {
 
                 Message parent = getParentMessage(message);
                 if (parent != null && parent.poster().equals(currentUser.id())) {
-                    notifications.add(new AppNotification(
+                    AppNotification notification = new AppNotification(
                             NotificationType.COMMENT,
+                            currentUser.id(),
                             message.poster(),
                             post.id,
                             message.id(),
                             context.getString(R.string.notification_comment_title, getUsername(message.poster())),
                             message.message(),
                             message.timestamp()
-                    ));
+                    );
+                    if (filterType == NotificationType.ALL || filterType == notification.type()) {
+                        notifications.add(notification);
+                    }
+                }
+
+                if (mentionsUser(message.message(), currentUser)) {
+                    AppNotification notification = new AppNotification(
+                            NotificationType.MENTION,
+                            currentUser.id(),
+                            message.poster(),
+                            post.id,
+                            message.id(),
+                            context.getString(R.string.notification_mention_title, getUsername(message.poster())),
+                            message.message(),
+                            message.timestamp()
+                    );
+                    if (filterType == NotificationType.ALL || filterType == notification.type()) {
+                        notifications.add(notification);
+                    }
                 }
 
             }
@@ -622,6 +726,10 @@ public final class AppData {
     }
 
     public static Post createPost(String topic, String body, String imageUri) {
+        return createPost(topic, body, imageUri, null);
+    }
+
+    public static Post createPost(String topic, String body, String imageUri, String category) {
         ensurePopulated();
         User poster = getCurrentUser();
         if (poster == null || topic == null || topic.trim().isEmpty()) {
@@ -640,6 +748,8 @@ public final class AppData {
         if (!trimmedImageUri.isEmpty()) {
             POST_IMAGE_URIS.put(post.id, trimmedImageUri);
         }
+        String trimmedCategory = category == null ? "" : category.trim();
+        POST_CATEGORIES.put(post.id, trimmedCategory.isEmpty() ? defaultCategories(null).get(0) : trimmedCategory);
         return post;
     }
 
@@ -680,6 +790,37 @@ public final class AppData {
 
     public static boolean togglePostVote(Post post, int direction) {
         return toggleVote(TargetType.POST, post == null ? null : post.id, direction);
+    }
+
+    public static boolean togglePostBookmark(Post post) {
+        ensurePopulated();
+        if (post == null) {
+            return false;
+        }
+        if (BOOKMARKED_POSTS.contains(post.id)) {
+            BOOKMARKED_POSTS.remove(post.id);
+        } else {
+            BOOKMARKED_POSTS.add(post.id);
+        }
+        return true;
+    }
+
+    public static boolean hasBookmarkedPost(Post post) {
+        ensurePopulated();
+        return post != null && BOOKMARKED_POSTS.contains(post.id);
+    }
+
+    public static int getPostBookmarkCount(Post post) {
+        ensurePopulated();
+        if (post == null) {
+            return 0;
+        }
+        int count = BASE_BOOKMARKS.getOrDefault(post.id, 0);
+        return BOOKMARKED_POSTS.contains(post.id) ? count + 1 : count;
+    }
+
+    public static String getPostBookmarkCountLabel(Context context, Post post) {
+        return String.valueOf(getPostBookmarkCount(post));
     }
 
     public static boolean toggleMessageVote(Message message, int direction) {
@@ -799,6 +940,76 @@ public final class AppData {
         return user.username();
     }
 
+    public static UUID getCurrentUserId() {
+        User user = getCurrentUser();
+        return user == null ? null : user.id();
+    }
+
+    public static User getUser(UUID userId) {
+        ensurePopulated();
+        return userId == null ? null : UserDAO.getInstance().getByUUID(userId);
+    }
+
+    public static ArrayList<User> getPeople() {
+        ensurePopulated();
+        ArrayList<User> users = new ArrayList<>();
+        Iterator<User> iterator = UserDAO.getInstance().getAll();
+        while (iterator.hasNext()) {
+            User user = iterator.next();
+            if (user != null && !user.id().equals(getCurrentUserId())) {
+                users.add(user);
+            }
+        }
+        users.sort(Comparator.comparing(User::username));
+        return users;
+    }
+
+    public static ArrayList<User> getFollowedPeople() {
+        ensurePopulated();
+        ArrayList<User> users = new ArrayList<>();
+        for (UUID userId : FOLLOWED_USERS) {
+            User user = getUser(userId);
+            if (user != null) {
+                users.add(user);
+            }
+        }
+        users.sort(Comparator.comparing(User::username));
+        return users;
+    }
+
+    public static boolean isFollowing(UUID userId) {
+        ensurePopulated();
+        return userId != null && FOLLOWED_USERS.contains(userId);
+    }
+
+    public static boolean toggleFollow(UUID userId) {
+        ensurePopulated();
+        UUID currentUserId = getCurrentUserId();
+        if (userId == null || userId.equals(currentUserId)) {
+            return false;
+        }
+        if (FOLLOWED_USERS.contains(userId)) {
+            FOLLOWED_USERS.remove(userId);
+        } else {
+            FOLLOWED_USERS.add(userId);
+        }
+        return true;
+    }
+
+    public static ArrayList<Post> getPostsByUser(UUID userId) {
+        ensurePopulated();
+        ArrayList<Post> posts = new ArrayList<>();
+        Iterator<Post> iterator = PostDAO.getInstance().getAll();
+        while (iterator.hasNext()) {
+            Post post = iterator.next();
+            if (post.poster != null && post.poster.equals(userId)) {
+                posts.add(post);
+            }
+        }
+        posts.sort(Comparator.comparingLong(AppData::getLatestActivityTimestamp).reversed());
+        return posts;
+    }
+
     public static String getDisplayName(Context context, UUID userId) {
         User currentUser = getCurrentUser();
         if (context != null && currentUser != null && currentUser.id().equals(userId)) {
@@ -874,6 +1085,53 @@ public final class AppData {
         deadlineVictim = addUser("deadline_victim", User.Role.Member);
     }
 
+    private static void seedSocialState() {
+        FOLLOWED_USERS.add(studyBuddy.id());
+        FOLLOWED_USERS.add(treeSage.id());
+        FOLLOWED_USERS.add(uxPilot.id());
+
+        long now = System.currentTimeMillis();
+        Iterator<Post> iterator = PostDAO.getInstance().getAll();
+        while (iterator.hasNext()) {
+            Post post = iterator.next();
+            if (post.poster == null || !post.poster.equals(memberViewer.id())) {
+                continue;
+            }
+            BOOKMARKED_POSTS.add(post.id);
+            SEEDED_NOTIFICATIONS.add(new AppNotification(
+                    NotificationType.LIKE,
+                    memberViewer.id(),
+                    studyBuddy.id(),
+                    post.id,
+                    getRootMessageId(post),
+                    contextLanguageIsChinese() ? "studybuddy 点赞了你的帖子" : "studybuddy liked your post",
+                    post.topic,
+                    now - minutes(7)
+            ));
+            SEEDED_NOTIFICATIONS.add(new AppNotification(
+                    NotificationType.BOOKMARK,
+                    memberViewer.id(),
+                    treeSage.id(),
+                    post.id,
+                    getRootMessageId(post),
+                    contextLanguageIsChinese() ? "treesage 收藏了你的帖子" : "treesage saved your post",
+                    post.topic,
+                    now - minutes(6)
+            ));
+            SEEDED_NOTIFICATIONS.add(new AppNotification(
+                    NotificationType.MENTION,
+                    memberViewer.id(),
+                    uxPilot.id(),
+                    post.id,
+                    getRootMessageId(post),
+                    contextLanguageIsChinese() ? "uxpilot @了你" : "uxpilot mentioned you",
+                    "@" + memberViewer.username() + " " + (contextLanguageIsChinese() ? "这个方向可以继续做。" : "this direction is worth keeping."),
+                    now - minutes(5)
+            ));
+            break;
+        }
+    }
+
     private static void seedForumThreads() {
         long now = System.currentTimeMillis();
         boolean zh = contextLanguageIsChinese();
@@ -888,6 +1146,7 @@ public final class AppData {
                 now - minutes(18),
                 37
         );
+        POST_CATEGORIES.put(comp2300Post.id, zh ? "学习" : "Study");
         Message comp2300Comment = addComment(
                 comp2300Post,
                 anuSleepDeprived,
@@ -959,6 +1218,7 @@ public final class AppData {
                 now - minutes(96),
                 42
         );
+        POST_CATEGORIES.put(layoutPost.id, "AI");
         pinPostToTop(layoutPost, 0);
         POST_IMAGE_URIS.put(layoutPost.id, drawableImageUri(R.drawable.avatar_anu));
         Message layoutTopReply = addComment(
@@ -1033,6 +1293,7 @@ public final class AppData {
                 now - minutes(67),
                 28
         );
+        POST_CATEGORIES.put(forumPost.id, zh ? "社交" : "Social");
         queueExampleMessage = addComment(
                 forumPost,
                 studyBuddy,
@@ -1074,6 +1335,7 @@ public final class AppData {
                 now - minutes(49),
                 19
         );
+        POST_CATEGORIES.put(nestedPost.id, zh ? "期末" : "Finals");
         pinPostToTop(nestedPost, 1);
         Message nestedRootReply = addComment(
                 nestedPost,
@@ -1127,6 +1389,7 @@ public final class AppData {
                 now - minutes(58),
                 17
         );
+        POST_CATEGORIES.put(unswPost.id, zh ? "社交" : "Social");
         POST_IMAGE_URIS.put(unswPost.id, drawableImageUri(R.drawable.avatar_unsw));
         addComment(
                 unswPost,
@@ -1191,6 +1454,7 @@ public final class AppData {
                 now - minutes(53),
                 13
         );
+        POST_CATEGORIES.put(usydPost.id, zh ? "学习" : "Study");
         POST_IMAGE_URIS.put(usydPost.id, drawableImageUri(R.drawable.avatar_usyd));
         addComment(
                 usydPost,
@@ -1255,6 +1519,7 @@ public final class AppData {
                 now - minutes(50),
                 15
         );
+        POST_CATEGORIES.put(umPost.id, zh ? "社交" : "Social");
         Message umReply = addComment(
                 umPost,
                 studyBuddy,
@@ -1336,6 +1601,7 @@ public final class AppData {
         POST_META.put(post.id, new PostMeta(forumKey, rootMessage.id()));
         MESSAGE_META.put(rootMessage.id(), new MessageMeta(null, true));
         seedVote(TargetType.POST, post.id, voteScore);
+        BASE_BOOKMARKS.put(post.id, Math.max(0, Math.round(voteScore / 8.0f)));
         return post;
     }
 
@@ -1500,6 +1766,7 @@ public final class AppData {
         if (containsIgnoreCase(post.topic, normalizedQuery)
                 || containsIgnoreCase(getPostBody(post), normalizedQuery)
                 || containsIgnoreCase(getUsername(post.poster), normalizedQuery)
+                || containsIgnoreCase(getPostCategory(context, post), normalizedQuery)
                 || containsIgnoreCase(getPostCommunityLabel(context, post), normalizedQuery)) {
             return true;
         }
@@ -1555,6 +1822,23 @@ public final class AppData {
         }
         USER_VOTES.put(key, direction);
         return true;
+    }
+
+    private static boolean mentionsUser(String content, User user) {
+        return content != null
+                && user != null
+                && content.toLowerCase(Locale.ROOT).contains("@" + user.username().toLowerCase(Locale.ROOT));
+    }
+
+    private static List<String> defaultCategories(Context context) {
+        boolean zh = context == null ? contextLanguageIsChinese()
+                : context.getResources().getConfiguration().getLocales().get(0).getLanguage().startsWith("zh");
+        return Arrays.asList(
+                zh ? "学习" : "Study",
+                zh ? "社交" : "Social",
+                zh ? "期末" : "Finals",
+                "AI"
+        );
     }
 
     private static int getVoteScore(TargetType targetType, UUID targetId) {
@@ -1661,11 +1945,16 @@ public final class AppData {
     }
 
     public enum NotificationType {
-        COMMENT
+        ALL,
+        LIKE,
+        BOOKMARK,
+        COMMENT,
+        MENTION
     }
 
     public record AppNotification(
             NotificationType type,
+            UUID recipientId,
             UUID actorId,
             UUID postId,
             UUID messageId,

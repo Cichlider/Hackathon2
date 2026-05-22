@@ -1,6 +1,10 @@
 package com.example.myapplication;
 
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,13 +12,21 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.drawable.RoundedBitmapDrawable;
+import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory;
 import androidx.fragment.app.Fragment;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import java.util.ArrayList;
 import java.util.Locale;
+
+import dao.model.User;
 
 public class YouFragment extends Fragment implements RefreshablePage {
     private TextView textYouAvatar;
@@ -24,6 +36,7 @@ public class YouFragment extends Fragment implements RefreshablePage {
     private TextView textYouThemeValue;
     private TextView textYouMode;
     private Button buttonYouToggleMode;
+    private Button buttonYouLogout;
     private Button buttonYouQueue;
 
     @Nullable
@@ -43,18 +56,22 @@ public class YouFragment extends Fragment implements RefreshablePage {
         textYouThemeValue = view.findViewById(R.id.textYouThemeValue);
         textYouMode = view.findViewById(R.id.textYouMode);
         buttonYouToggleMode = view.findViewById(R.id.buttonYouToggleMode);
+        buttonYouLogout = view.findViewById(R.id.buttonYouLogout);
         buttonYouQueue = view.findViewById(R.id.buttonYouQueue);
         Button buttonEditAvatar = view.findViewById(R.id.buttonEditAvatar);
         Button buttonEditNickname = view.findViewById(R.id.buttonEditNickname);
         LinearLayout buttonYouLanguage = view.findViewById(R.id.buttonYouLanguage);
         LinearLayout buttonYouTheme = view.findViewById(R.id.buttonYouTheme);
 
+        Button buttonYouFollowing = view.findViewById(R.id.buttonYouFollowing);
         buttonEditAvatar.setOnClickListener(v -> host().showAvatarPicker());
         buttonEditNickname.setOnClickListener(v -> host().showNicknameDialog());
         buttonYouLanguage.setOnClickListener(v -> host().showLanguageDialog());
         buttonYouTheme.setOnClickListener(v -> host().showThemeDialog());
-        buttonYouToggleMode.setOnClickListener(v -> host().toggleViewerMode());
+        buttonYouToggleMode.setOnClickListener(v -> host().signOutToLogin());
+        buttonYouLogout.setOnClickListener(v -> host().signOutToLogin());
         buttonYouQueue.setOnClickListener(v -> host().openModerationQueue());
+        buttonYouFollowing.setOnClickListener(v -> showFollowingList());
 
         refreshContent();
     }
@@ -76,8 +93,24 @@ public class YouFragment extends Fragment implements RefreshablePage {
 
         textYouNickname.setText(nickname);
         textYouUid.setText(getString(R.string.you_uid_format, uid));
-        textYouAvatar.setText(getAvatarLetter(nickname));
-        textYouAvatar.setBackground(makeAvatarBackground(UiPreferences.getAvatarIndex(requireContext())));
+        String avatarImageUri = UiPreferences.getAvatarImageUri(requireContext());
+        if (avatarImageUri != null) {
+            try {
+                Bitmap bmp = BitmapFactory.decodeFile(Uri.parse(avatarImageUri).getPath());
+                if (bmp != null) {
+                    RoundedBitmapDrawable d = RoundedBitmapDrawableFactory.create(getResources(), bmp);
+                    d.setCircular(true);
+                    textYouAvatar.setBackground(d);
+                    textYouAvatar.setText("");
+                } else {
+                    showDefaultAvatar(nickname);
+                }
+            } catch (Exception ignored) {
+                showDefaultAvatar(nickname);
+            }
+        } else {
+            showDefaultAvatar(nickname);
+        }
         textYouLanguageValue.setText("zh-CN".equals(UiPreferences.getLanguageTag(requireContext()))
                 ? getString(R.string.settings_language_zh)
                 : getString(R.string.settings_language_en));
@@ -85,15 +118,38 @@ public class YouFragment extends Fragment implements RefreshablePage {
                 ? getString(R.string.settings_theme_dark)
                 : getString(R.string.settings_theme_light));
         textYouMode.setText(AppData.getCurrentModeLabel(requireContext()));
-        buttonYouToggleMode.setText(getString(
-                AppData.isAdminMode() ? R.string.drawer_switch_member : R.string.drawer_switch_admin
-        ));
+        buttonYouToggleMode.setText(R.string.action_switch_account);
+        buttonYouQueue.setVisibility(AppData.isAdminMode() ? View.VISIBLE : View.GONE);
         buttonYouQueue.setEnabled(AppData.isAdminMode());
-        buttonYouQueue.setAlpha(AppData.isAdminMode() ? 1.0f : 0.72f);
+    }
+
+    private void showFollowingList() {
+        ArrayList<User> followed = AppData.getFollowedPeople();
+        if (followed.isEmpty()) {
+            Toast.makeText(requireContext(), R.string.toast_no_following, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] names = new String[followed.size()];
+        for (int i = 0; i < followed.size(); i++) {
+            names[i] = AppData.getDisplayName(requireContext(), followed.get(i).id());
+        }
+        new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_App_MaterialAlertDialog)
+                .setTitle(R.string.you_following)
+                .setItems(names, (dialog, which) -> {
+                    Intent intent = new Intent(requireContext(), UserProfileActivity.class);
+                    intent.putExtra(UserProfileActivity.EXTRA_USER_ID, followed.get(which).id().toString());
+                    startActivity(intent);
+                })
+                .show();
     }
 
     private MainActivity host() {
         return (MainActivity) requireActivity();
+    }
+
+    private void showDefaultAvatar(String nickname) {
+        textYouAvatar.setText(getAvatarLetter(nickname));
+        textYouAvatar.setBackground(makeAvatarBackground(UiPreferences.getAvatarIndex(requireContext())));
     }
 
     private GradientDrawable makeAvatarBackground(int avatarIndex) {

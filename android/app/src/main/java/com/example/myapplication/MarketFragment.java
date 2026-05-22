@@ -41,7 +41,6 @@ public class MarketFragment extends Fragment implements RefreshablePage {
     private ImageView imageMarketAvatar;
     private TextView textMarketDemoBadge;
     private TextView textMarketForumName;
-    private TextView textMarketPitch;
     private TextView textMarketIndex;
     private TextView textMarketChange;
     private TextView textMarketFormulaLabel;
@@ -49,7 +48,6 @@ public class MarketFragment extends Fragment implements RefreshablePage {
     private TextView textMarketTriggerLabel;
     private MarketCandleChartView viewMarketChart;
     private LinearLayout layoutMarketTriggers;
-    private TextView textTradeHint;
     private TextView textTradePrice;
     private EditText inputTradeAmount;
     private TextView textTradeEstimate;
@@ -93,7 +91,6 @@ public class MarketFragment extends Fragment implements RefreshablePage {
         imageMarketAvatar = view.findViewById(R.id.imageMarketAvatar);
         textMarketDemoBadge = view.findViewById(R.id.textMarketDemoBadge);
         textMarketForumName = view.findViewById(R.id.textMarketForumName);
-        textMarketPitch = view.findViewById(R.id.textMarketPitch);
         textMarketIndex = view.findViewById(R.id.textMarketIndex);
         textMarketChange = view.findViewById(R.id.textMarketChange);
         textMarketFormulaLabel = view.findViewById(R.id.textMarketFormulaLabel);
@@ -101,7 +98,6 @@ public class MarketFragment extends Fragment implements RefreshablePage {
         textMarketTriggerLabel = view.findViewById(R.id.textMarketTriggerLabel);
         viewMarketChart = view.findViewById(R.id.viewMarketChart);
         layoutMarketTriggers = view.findViewById(R.id.layoutMarketTriggers);
-        textTradeHint = view.findViewById(R.id.textTradeHint);
         textTradePrice = view.findViewById(R.id.textTradePrice);
         inputTradeAmount = view.findViewById(R.id.inputTradeAmount);
         textTradeEstimate = view.findViewById(R.id.textTradeEstimate);
@@ -218,6 +214,9 @@ public class MarketFragment extends Fragment implements RefreshablePage {
             root.setAlpha(selected ? 1.0f : 0.88f);
             avatar.setImageResource(AppData.getForumAvatarResId(forumKey));
             avatar.setImageTintList(null);
+            if (AppData.FORUM_UM.equals(forumKey)) {
+                avatar.setBackgroundResource(R.drawable.bg_community_avatar_um);
+            }
             label.setText(AppData.getForumLabel(requireContext(), forumKey));
             label.setTextColor(primaryColor);
             label.setTypeface(selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
@@ -252,10 +251,13 @@ public class MarketFragment extends Fragment implements RefreshablePage {
 
         imageMarketAvatar.setImageResource(AppData.getForumAvatarResId(selectedMarketKey));
         imageMarketAvatar.setImageTintList(null);
+        if (AppData.FORUM_UM.equals(selectedMarketKey)) {
+            imageMarketAvatar.setBackgroundResource(R.drawable.bg_community_avatar_um);
+        } else {
+            imageMarketAvatar.setBackgroundResource(R.drawable.bg_community_avatar);
+        }
         textMarketForumName.setText(AppData.getForumLabel(requireContext(), selectedMarketKey));
         textMarketForumName.setTextColor(onColor);
-        textMarketPitch.setText(market.getPitch(requireContext()));
-        textMarketPitch.setTextColor(onSecondary);
         int livePrice = getLivePrice(market);
         textMarketIndex.setText(getString(R.string.market_index_format, livePrice));
         textMarketIndex.setTextColor(onColor);
@@ -263,7 +265,7 @@ public class MarketFragment extends Fragment implements RefreshablePage {
         textMarketChange.setTextColor(onColor);
         textMarketChange.setBackground(makePill(Color.argb(40, 255, 255, 255), 999));
         textMarketFormulaLabel.setTextColor(onSecondary);
-        textMarketFormulaValue.setTextColor(onColor);
+        textMarketFormulaValue.setTextColor(onSecondary);
         textMarketFormulaValue.setText(getString(
                 R.string.market_formula_value,
                 market.getPostsToday(),
@@ -275,7 +277,6 @@ public class MarketFragment extends Fragment implements RefreshablePage {
         viewMarketChart.setCandles(buildDisplayCandles(market, livePrice));
         renderTriggers(market.getTriggers(requireContext()), onColor);
 
-        textTradeHint.setText(getString(R.string.market_buy_hint, AppData.getForumLabel(requireContext(), selectedMarketKey)));
         textTradePrice.setText(getString(R.string.market_trade_price_format, livePrice));
     }
 

@@ -127,6 +127,25 @@
                     android:textColor="@color/ink_primary"
                     android:textSize="14sp" />
             </LinearLayout>
+
+            <Button
+                android:id="@+id/buttonYouFollowing"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="10dp"
+                app:backgroundTint="@color/surface"
+                app:strokeColor="@color/surface_border"
+                app:strokeWidth="1.5dp"
+                app:cornerRadius="14dp"
+                app:icon="@drawable/ic_user_24"
+                app:iconSize="18dp"
+                app:iconTint="@color/ink_primary"
+                app:iconPadding="8dp"
+                app:iconGravity="textStart"
+                android:text="@string/you_following"
+                android:textAllCaps="false"
+                android:textColor="@color/ink_primary"
+                android:textSize="14sp" />
         </LinearLayout>
 
         <!-- Settings Card: Language + Theme in one card -->
@@ -258,28 +277,10 @@
                 android:textStyle="bold" />
 
             <Button
-                android:id="@+id/buttonYouToggleMode"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="12dp"
-                app:backgroundTint="@color/tab_bar_fill"
-                app:strokeColor="@color/surface_border"
-                app:strokeWidth="1.5dp"
-                app:cornerRadius="14dp"
-                app:icon="@drawable/ic_shield_outline_24"
-                app:iconSize="20dp"
-                app:iconTint="@color/ink_primary"
-                app:iconPadding="10dp"
-                app:iconGravity="textStart"
-                android:textAllCaps="false"
-                android:textColor="@color/ink_primary"
-                android:textSize="15sp" />
-
-            <Button
                 android:id="@+id/buttonYouQueue"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 app:backgroundTint="@color/tab_bar_fill"
                 app:strokeColor="@color/surface_border"
                 app:strokeWidth="1.5dp"
@@ -290,6 +291,43 @@
                 app:iconPadding="10dp"
                 app:iconGravity="textStart"
                 android:text="@string/drawer_queue"
+                android:textAllCaps="false"
+                android:textColor="@color/ink_primary"
+                android:textSize="15sp" />
+
+            <Button
+                android:id="@+id/buttonYouToggleMode"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="10dp"
+                app:backgroundTint="@color/tab_bar_fill"
+                app:strokeColor="@color/surface_border"
+                app:strokeWidth="1.5dp"
+                app:cornerRadius="14dp"
+                app:icon="@drawable/ic_user_24"
+                app:iconSize="20dp"
+                app:iconTint="@color/ink_primary"
+                app:iconPadding="10dp"
+                app:iconGravity="textStart"
+                android:textAllCaps="false"
+                android:textColor="@color/ink_primary"
+                android:textSize="15sp" />
+
+            <Button
+                android:id="@+id/buttonYouLogout"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="10dp"
+                app:backgroundTint="@color/tab_bar_fill"
+                app:strokeColor="@color/surface_border"
+                app:strokeWidth="1.5dp"
+                app:cornerRadius="14dp"
+                app:icon="@drawable/ic_logout_24"
+                app:iconSize="20dp"
+                app:iconTint="@color/ink_primary"
+                app:iconPadding="10dp"
+                app:iconGravity="textStart"
+                android:text="@string/action_logout"
                 android:textAllCaps="false"
                 android:textColor="@color/ink_primary"
                 android:textSize="15sp" />

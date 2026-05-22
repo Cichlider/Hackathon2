@@ -55,6 +55,16 @@
     <string name="action_back">Back</string>
     <string name="action_open_queue">Open Queue</string>
     <string name="action_edit_nickname">Edit Nickname</string>
+    <string name="action_add_forum">Add forum</string>
+    <string name="forum_name_hint">Forum name</string>
+    <string name="action_switch_account">Switch account</string>
+    <string name="action_logout">Log out</string>
+    <string name="action_login">Log in</string>
+    <string name="action_follow">Follow</string>
+    <string name="action_following">Following</string>
+    <string name="action_bookmark">Save</string>
+    <string name="action_mention_friend">@ friend</string>
+    <string name="action_add_emoji">Add emoji</string>
     <string name="action_oldest_first">Oldest First</string>
     <string name="action_most_reports">Most Reports</string>
     <string name="action_restore">Restore</string>
@@ -63,6 +73,7 @@
     <string name="action_undo_report">Undo Report</string>
     <string name="action_new_post">New Post</string>
     <string name="action_publish">Publish</string>
+    <string name="action_upload_photo">Upload photo</string>
     <string name="action_add_image">Add image</string>
     <string name="action_image_selected">Image selected</string>
     <string name="action_save_image">Save image</string>
@@ -103,12 +114,21 @@
     <string name="toast_image_saved">Image saved to Photos.</string>
     <string name="toast_image_save_failed">Image could not be saved.</string>
     <string name="toast_reply_coming_soon">Reply composition is still a demo placeholder.</string>
+    <string name="toast_follow_someone_first">Follow a classmate first.</string>
+    <string name="toast_no_following">You haven\'t followed anyone yet.</string>
+    <string name="you_following">Following</string>
 
     <string name="notifications_title">Notifications</string>
     <string name="notifications_subtitle">Replies from your campus threads.</string>
     <string name="notifications_placeholder_title">Placeholder screen</string>
     <string name="notifications_placeholder_body">We have not designed the notification flow yet, but the shell is still here so the app structure feels complete.</string>
     <string name="notification_comment_title">%1$s replied to you</string>
+    <string name="notification_mention_title">%1$s mentioned you</string>
+    <string name="filter_all">All</string>
+    <string name="filter_likes">Liked</string>
+    <string name="filter_bookmarks">Saved</string>
+    <string name="filter_comments">Commented</string>
+    <string name="filter_mentions">@Mentions</string>
 
     <string name="market_title">Campus Heat Market</string>
     <string name="market_subtitle">Track each school through a live heat index built from posts, replies, and likes across the campus network.</string>
@@ -118,7 +138,7 @@
     <string name="market_open_pnl_title">Open P/L</string>
     <string name="market_positions_title">Open positions</string>
     <string name="market_reset_rule">Daily reset rule: if your cash falls below %1$d, it refills to %2$d the next day. Higher balances stay untouched.</string>
-    <string name="market_formula_label">Heat formula</string>
+    <string name="market_formula_label">Heat formula =</string>
     <string name="market_formula_value">%1$d posts • %2$d replies • %3$d likes</string>
     <string name="market_index_format">Heat Index %1$d</string>
     <string name="market_change_today">%1$s today</string>
@@ -177,6 +197,26 @@
     <string name="you_subtitle">Profile editing, language, theme, and moderation access all live here now.</string>
     <string name="you_uid_format">UID · %1$s</string>
     <string name="you_mode_body">Keep the admin/member switch here so the forum drawer stays focused on community navigation.</string>
+
+    <string name="category_all">All</string>
+    <string name="category_study">Study</string>
+    <string name="category_social">Social</string>
+    <string name="category_finals">Finals</string>
+    <string name="category_ai">AI</string>
+    <string name="category_custom">Custom</string>
+    <string name="category_custom_hint">Create a topic</string>
+    <string name="profile_meta_format">@%1$s · %2$d posts</string>
+    <string name="profile_posts_title">Posts</string>
+    <string name="profile_no_posts">No posts yet.</string>
+
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Log in with the demo account, then choose whether to enter as a member or an admin.</string>
+    <string name="login_username_hint">Username</string>
+    <string name="login_password_hint">Password</string>
+    <string name="login_member_role">Member</string>
+    <string name="login_admin_role">Admin</string>
+    <string name="login_demo_hint">Demo username 1234 · password 1234</string>
+    <string name="toast_login_invalid">Use username 1234 and password 1234.</string>
 
     <string name="post_meta_started_by">Started by %1$s</string>
     <string name="post_summary_admin_hidden">%1$d comments • %2$d hidden from members</string>

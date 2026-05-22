@@ -55,6 +55,16 @@
     <string name="action_back">返回</string>
     <string name="action_open_queue">打开队列</string>
     <string name="action_edit_nickname">编辑昵称</string>
+    <string name="action_add_forum">添加论坛</string>
+    <string name="forum_name_hint">论坛名称</string>
+    <string name="action_switch_account">切换账号</string>
+    <string name="action_logout">退出账号</string>
+    <string name="action_login">登录</string>
+    <string name="action_follow">关注</string>
+    <string name="action_following">已关注</string>
+    <string name="action_bookmark">收藏</string>
+    <string name="action_mention_friend">@朋友</string>
+    <string name="action_add_emoji">添加表情</string>
     <string name="action_oldest_first">最早优先</string>
     <string name="action_most_reports">最多举报</string>
     <string name="action_restore">恢复</string>
@@ -63,6 +73,7 @@
     <string name="action_undo_report">撤销举报</string>
     <string name="action_new_post">发帖</string>
     <string name="action_publish">发布</string>
+    <string name="action_upload_photo">上传照片</string>
     <string name="action_add_image">添加图片</string>
     <string name="action_image_selected">已选择图片</string>
     <string name="action_save_image">保存图片</string>
@@ -103,12 +114,21 @@
     <string name="toast_image_saved">图片已保存到相册。</string>
     <string name="toast_image_save_failed">图片保存失败。</string>
     <string name="toast_reply_coming_soon">回复输入框还只是演示占位。</string>
+    <string name="toast_follow_someone_first">请先关注一个同学。</string>
+    <string name="toast_no_following">还没有关注任何人。</string>
+    <string name="you_following">我的关注</string>
 
     <string name="notifications_title">通知</string>
     <string name="notifications_subtitle">来自校园帖子的回复提醒。</string>
     <string name="notifications_placeholder_title">通知页占位</string>
     <string name="notifications_placeholder_body">我们还没有把完整通知流程做出来，但先保留这个标签页，让整体应用结构更完整。</string>
     <string name="notification_comment_title">%1$s 回复了你</string>
+    <string name="notification_mention_title">%1$s @了你</string>
+    <string name="filter_all">全部</string>
+    <string name="filter_likes">点赞</string>
+    <string name="filter_bookmarks">收藏</string>
+    <string name="filter_comments">评论</string>
+    <string name="filter_mentions">@我</string>
 
     <string name="market_title">校园热度市场</string>
     <string name="market_subtitle">把每个学校每天的发帖、回复和点赞汇总成实时热度指数，作为跨校园的交易标的。</string>
@@ -118,7 +138,7 @@
     <string name="market_open_pnl_title">浮动盈亏</string>
     <string name="market_positions_title">当前仓位</string>
     <string name="market_reset_rule">每日补仓规则：如果你的现金低于 %1$d，第二天会补回到 %2$d；高于这个数则不会被重置。</string>
-    <string name="market_formula_label">热度公式</string>
+    <string name="market_formula_label">热度公式 =</string>
     <string name="market_formula_value">%1$d 发帖 • %2$d 回复 • %3$d 点赞</string>
     <string name="market_index_format">热度指数 %1$d</string>
     <string name="market_change_today">今日 %1$s</string>
@@ -177,6 +197,26 @@
     <string name="you_subtitle">个人资料、语言、主题，以及管理员切换入口都集中放在这里。</string>
     <string name="you_uid_format">用户编号 · %1$s</string>
     <string name="you_mode_body">把管理员 / 成员切换放在这里，这样论坛侧边栏就可以专门负责社区导航。</string>
+
+    <string name="category_all">全部</string>
+    <string name="category_study">学习</string>
+    <string name="category_social">社交</string>
+    <string name="category_finals">期末</string>
+    <string name="category_ai">AI</string>
+    <string name="category_custom">自定义</string>
+    <string name="category_custom_hint">创建主题</string>
+    <string name="profile_meta_format">@%1$s · %2$d 条帖子</string>
+    <string name="profile_posts_title">发过的帖子</string>
+    <string name="profile_no_posts">还没有发帖。</string>
+
+    <string name="login_title">欢迎回来</string>
+    <string name="login_subtitle">使用演示账号登录，并选择以普通成员或管理员身份进入。</string>
+    <string name="login_username_hint">用户名</string>
+    <string name="login_password_hint">密码</string>
+    <string name="login_member_role">普通成员</string>
+    <string name="login_admin_role">管理员</string>
+    <string name="login_demo_hint">演示用户名 1234 · 密码 1234</string>
+    <string name="toast_login_invalid">请输入用户名 1234 和密码 1234。</string>
 
     <string name="post_meta_started_by">发起者：%1$s</string>
     <string name="post_summary_admin_hidden">%1$d 条评论 • 其中 %2$d 条对成员隐藏</string>
