@@ -436,6 +436,10 @@ public class PostViewerActivity extends AppCompatActivity {
         toolsParams.topMargin = dp(8);
         dialogContent.addView(toolsRow, toolsParams);
 
+        ImageButton buttonAddEmoji = createReplyToolButton(R.drawable.ic_emoji_24, R.string.action_add_emoji);
+        buttonAddEmoji.setOnClickListener(v -> showReplyEmojiPicker(input));
+        toolsRow.addView(buttonAddEmoji);
+
         ImageButton buttonAttachImage = createReplyToolButton(R.drawable.ic_image_24, R.string.action_add_image);
         buttonAttachImage.setOnClickListener(v -> pickReplyImageLauncher.launch("image/*"));
         toolsRow.addView(buttonAttachImage);
@@ -535,6 +539,49 @@ public class PostViewerActivity extends AppCompatActivity {
         String prefix = start > 0 ? " " : "";
         input.getText().insert(start, prefix + mention + " ");
         input.requestFocus();
+    }
+
+    private void showReplyEmojiPicker(EditText target) {
+        String[] emojis = {
+            "😀", "😂", "😍", "🥰", "😎", "🤔", "😅", "🤣",
+            "😭", "😊", "👍", "❤️", "🔥", "✨", "🎉", "🎊",
+            "💯", "🙏", "👀", "💪", "🎵", "🌟", "🌈", "🍕",
+            "🎮", "📚", "💻", "🏆", "🎯", "🚀", "😴", "🥳",
+            "😤", "🤯", "👻", "🫡", "💬", "🌸", "🐱", "🐶"
+        };
+        LinearLayout grid = new LinearLayout(this);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        grid.setPadding(dp(12), dp(8), dp(12), dp(8));
+        androidx.appcompat.app.AlertDialog[] dialogHolder = new androidx.appcompat.app.AlertDialog[1];
+        int perRow = 8;
+        for (int i = 0; i < emojis.length; i += perRow) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            for (int j = i; j < Math.min(i + perRow, emojis.length); j++) {
+                TextView ev = new TextView(this);
+                ev.setText(emojis[j]);
+                ev.setTextSize(22);
+                ev.setGravity(android.view.Gravity.CENTER);
+                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(40), dp(44));
+                ev.setLayoutParams(p);
+                final String emoji = emojis[j];
+                ev.setOnClickListener(v -> {
+                    int start = Math.max(target.getSelectionStart(), 0);
+                    target.getText().insert(start, emoji);
+                    if (dialogHolder[0] != null) dialogHolder[0].dismiss();
+                });
+                row.addView(ev);
+            }
+            grid.addView(row);
+        }
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.addView(grid);
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this,
+                R.style.ThemeOverlay_App_MaterialAlertDialog)
+                .setView(sv)
+                .create();
+        dialogHolder[0] = dialog;
+        dialog.show();
     }
 
     private void updateReplySendState(TextView buttonSend, EditText input) {

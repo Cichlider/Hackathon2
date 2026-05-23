@@ -3,9 +3,13 @@ package com.example.myapplication;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -129,18 +133,68 @@ public class YouFragment extends Fragment implements RefreshablePage {
             Toast.makeText(requireContext(), R.string.toast_no_following, Toast.LENGTH_SHORT).show();
             return;
         }
-        String[] names = new String[followed.size()];
+
+        LinearLayout content = new LinearLayout(requireContext());
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setBackgroundResource(R.drawable.bg_avatar_picker_dialog);
+        content.setPadding(dp(20), dp(18), dp(20), dp(14));
+
+        TextView title = new TextView(requireContext());
+        title.setText(R.string.you_following);
+        title.setTextColor(ContextCompat.getColor(requireContext(), R.color.ink_primary));
+        title.setTextSize(20);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        titleParams.setMargins(0, 0, 0, dp(10));
+        content.addView(title, titleParams);
+
+        androidx.appcompat.app.AlertDialog[] dialogHolder = new androidx.appcompat.app.AlertDialog[1];
+
         for (int i = 0; i < followed.size(); i++) {
-            names[i] = AppData.getDisplayName(requireContext(), followed.get(i).id());
+            final int idx = i;
+            TextView item = new TextView(requireContext());
+            item.setText(AppData.getDisplayName(requireContext(), followed.get(i).id()));
+            item.setTextColor(ContextCompat.getColor(requireContext(), R.color.ink_primary));
+            item.setTextSize(16);
+            item.setPadding(0, dp(12), 0, dp(12));
+            item.setOnClickListener(v -> {
+                if (dialogHolder[0] != null) dialogHolder[0].dismiss();
+                Intent intent = new Intent(requireContext(), UserProfileActivity.class);
+                intent.putExtra(UserProfileActivity.EXTRA_USER_ID, followed.get(idx).id().toString());
+                startActivity(intent);
+            });
+            content.addView(item, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         }
-        new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_App_MaterialAlertDialog)
-                .setTitle(R.string.you_following)
-                .setItems(names, (dialog, which) -> {
-                    Intent intent = new Intent(requireContext(), UserProfileActivity.class);
-                    intent.putExtra(UserProfileActivity.EXTRA_USER_ID, followed.get(which).id().toString());
-                    startActivity(intent);
-                })
-                .show();
+
+        TextView cancelBtn = new TextView(requireContext());
+        cancelBtn.setText(R.string.action_cancel);
+        cancelBtn.setTextColor(ContextCompat.getColor(requireContext(), R.color.ink_primary));
+        cancelBtn.setTextSize(14);
+        cancelBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        cancelBtn.setPadding(dp(12), dp(10), dp(4), dp(8));
+        LinearLayout.LayoutParams cancelParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        cancelParams.gravity = Gravity.END;
+        cancelParams.setMargins(0, dp(8), 0, 0);
+
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(
+                requireContext(), R.style.ThemeOverlay_App_MaterialAlertDialog)
+                .setView(content)
+                .create();
+        dialogHolder[0] = dialog;
+        cancelBtn.setOnClickListener(v -> dialog.dismiss());
+        content.addView(cancelBtn, cancelParams);
+
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private MainActivity host() {

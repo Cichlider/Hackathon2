@@ -27,19 +27,6 @@
                 android:textColor="@color/ink_primary"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/textMarketOverviewBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_mode_pill"
-                android:paddingStart="12dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="12dp"
-                android:paddingBottom="8dp"
-                android:text="@string/market_demo_badge"
-                android:textAppearance="?attr/textAppearanceTitleSmall"
-                android:textColor="@color/nav_active"
-                android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
