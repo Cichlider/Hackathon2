@@ -26,6 +26,7 @@ import androidx.fragment.app.Fragment;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 
 public class MarketFragment extends Fragment implements RefreshablePage {
     private static final String STATE_SELECTED_MARKET = "selected_market";
@@ -48,6 +49,8 @@ public class MarketFragment extends Fragment implements RefreshablePage {
     private TextView textMarketTriggerLabel;
     private MarketCandleChartView viewMarketChart;
     private LinearLayout layoutMarketTriggers;
+    private LinearLayout layoutChartPeriod;
+    private String selectedPeriod = "day";
     private TextView textTradePrice;
     private EditText inputTradeAmount;
     private TextView textTradeEstimate;
@@ -98,6 +101,7 @@ public class MarketFragment extends Fragment implements RefreshablePage {
         textMarketTriggerLabel = view.findViewById(R.id.textMarketTriggerLabel);
         viewMarketChart = view.findViewById(R.id.viewMarketChart);
         layoutMarketTriggers = view.findViewById(R.id.layoutMarketTriggers);
+        layoutChartPeriod = view.findViewById(R.id.layoutChartPeriod);
         textTradePrice = view.findViewById(R.id.textTradePrice);
         inputTradeAmount = view.findViewById(R.id.inputTradeAmount);
         textTradeEstimate = view.findViewById(R.id.textTradeEstimate);
@@ -274,7 +278,8 @@ public class MarketFragment extends Fragment implements RefreshablePage {
         ));
         textMarketTriggerLabel.setTextColor(onSecondary);
 
-        viewMarketChart.setCandles(buildDisplayCandles(market, livePrice));
+        setupPeriodChips(onColor, onSecondary);
+        viewMarketChart.setCandles(buildCandlesForPeriod(market, livePrice));
         renderTriggers(market.getTriggers(requireContext()), onColor);
 
         textTradePrice.setText(getString(R.string.market_trade_price_format, livePrice));
@@ -583,6 +588,117 @@ public class MarketFragment extends Fragment implements RefreshablePage {
             return Integer.parseInt(trimmed);
         } catch (NumberFormatException exception) {
             return 0;
+        }
+    }
+
+    private void setupPeriodChips(int onColor, int onSecondary) {
+        if (layoutChartPeriod == null) return;
+        layoutChartPeriod.removeAllViews();
+        String[] periods = {"intraday", "day", "week", "month"};
+        int[] labelRes = {
+            R.string.chart_period_intraday,
+            R.string.chart_period_day,
+            R.string.chart_period_week,
+            R.string.chart_period_month
+        };
+        for (int i = 0; i < periods.length; i++) {
+            final String period = periods[i];
+            boolean sel = period.equals(selectedPeriod);
+            TextView chip = new TextView(requireContext());
+            chip.setText(labelRes[i]);
+            chip.setTextSize(13f);
+            chip.setTypeface(sel ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            chip.setTextColor(sel ? onColor : Color.argb(160,
+                    Color.red(onColor), Color.green(onColor), Color.blue(onColor)));
+            chip.setBackground(makePill(Color.argb(sel ? 90 : 34, 255, 255, 255), 999));
+            chip.setPadding(dp(12), dp(6), dp(12), dp(6));
+            chip.setOnClickListener(v -> {
+                selectedPeriod = period;
+                CampusMarketRepository.SchoolMarket m = CampusMarketRepository.getMarket(selectedMarketKey);
+                viewMarketChart.setCandles(buildCandlesForPeriod(m, getLivePrice(m)));
+                int oc = ContextCompat.getColor(requireContext(), R.color.forum_header_on);
+                int os = ContextCompat.getColor(requireContext(), R.color.forum_header_on_secondary);
+                setupPeriodChips(oc, os);
+            });
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            p.leftMargin = i == 0 ? 0 : dp(8);
+            layoutChartPeriod.addView(chip, p);
+        }
+    }
+
+    private List<CampusMarketRepository.MarketCandle> buildCandlesForPeriod(
+            CampusMarketRepository.SchoolMarket market, int livePrice) {
+        long seed = Math.abs((long) market.getForumKey().hashCode());
+        Random rng = new Random(seed);
+        switch (selectedPeriod) {
+            case "intraday": {
+                List<CampusMarketRepository.MarketCandle> daily = market.getCandles();
+                int base = daily.size() >= 2 ? daily.get(daily.size() - 2).close : livePrice;
+                List<CampusMarketRepository.MarketCandle> result = new ArrayList<>();
+                int prev = base;
+                for (int i = 0; i < 20; i++) {
+                    if (i == 19) {
+                        int open = prev;
+                        int swing = Math.max(1, (int)(Math.abs(livePrice - open) * 0.3) + (int)(open * 0.002));
+                        result.add(new CampusMarketRepository.MarketCandle(
+                                open,
+                                Math.max(open, livePrice) + swing,
+                                Math.min(open, livePrice) - swing,
+                                livePrice));
+                    } else {
+                        int maxMove = Math.max(1, (int)(prev * 0.012));
+                        int delta = (int)(rng.nextDouble() * maxMove * 2) - (int)(maxMove * 0.9);
+                        int close = Math.max(prev / 2, prev + delta);
+                        int swing = Math.max(1, (int)(Math.abs(delta) * 0.4) + (int)(prev * 0.003));
+                        result.add(new CampusMarketRepository.MarketCandle(
+                                prev,
+                                Math.max(prev, close) + rng.nextInt(swing + 1),
+                                Math.min(prev, close) - rng.nextInt(swing + 1),
+                                close));
+                        prev = close;
+                    }
+                }
+                return result;
+            }
+            case "week": {
+                int base = (int)(market.getCandles().get(0).open * 0.78);
+                List<CampusMarketRepository.MarketCandle> result = new ArrayList<>();
+                int prev = base;
+                for (int i = 0; i < 12; i++) {
+                    int maxMove = Math.max(1, (int)(prev * 0.055));
+                    int delta = (int)(rng.nextDouble() * maxMove * 2) - (int)(maxMove * 0.65);
+                    int close = (i == 11) ? livePrice : Math.max(prev / 2, prev + delta);
+                    int swing = Math.max(2, (int)(Math.abs(close - prev) * 0.6) + (int)(prev * 0.014));
+                    result.add(new CampusMarketRepository.MarketCandle(
+                            prev,
+                            Math.max(prev, close) + swing,
+                            Math.min(prev, close) - swing,
+                            close));
+                    prev = close;
+                }
+                return result;
+            }
+            case "month": {
+                int base = (int)(market.getCandles().get(0).open * 0.52);
+                List<CampusMarketRepository.MarketCandle> result = new ArrayList<>();
+                int prev = base;
+                for (int i = 0; i < 18; i++) {
+                    int maxMove = Math.max(1, (int)(prev * 0.1));
+                    int delta = (int)(rng.nextDouble() * maxMove * 2) - (int)(maxMove * 0.55);
+                    int close = (i == 17) ? livePrice : Math.max(prev / 2, prev + delta);
+                    int swing = Math.max(3, (int)(Math.abs(close - prev) * 0.7) + (int)(prev * 0.022));
+                    result.add(new CampusMarketRepository.MarketCandle(
+                            prev,
+                            Math.max(prev, close) + swing,
+                            Math.min(prev, close) - swing,
+                            close));
+                    prev = close;
+                }
+                return result;
+            }
+            default:
+                return buildDisplayCandles(market, livePrice);
         }
     }
 

@@ -130,6 +130,10 @@
     <string name="filter_comments">Commented</string>
     <string name="filter_mentions">@Mentions</string>
 
+    <string name="chart_period_intraday">Intraday</string>
+    <string name="chart_period_day">Daily</string>
+    <string name="chart_period_week">Weekly</string>
+    <string name="chart_period_month">Monthly</string>
     <string name="market_title">Campus Heat Market</string>
     <string name="market_subtitle">Track each school through a live heat index built from posts, replies, and likes across the campus network.</string>
     <string name="market_demo_badge">Live pulse</string>

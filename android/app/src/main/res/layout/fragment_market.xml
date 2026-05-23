@@ -234,11 +234,18 @@
                     android:textColor="@color/white" />
             </LinearLayout>
 
+            <LinearLayout
+                android:id="@+id/layoutChartPeriod"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal" />
+
             <com.example.myapplication.MarketCandleChartView
                 android:id="@+id/viewMarketChart"
                 android:layout_width="match_parent"
                 android:layout_height="220dp"
-                android:layout_marginTop="18dp" />
+                android:layout_marginTop="10dp" />
 
             <TextView
                 android:id="@+id/textMarketTriggerLabel"

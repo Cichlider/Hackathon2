@@ -175,6 +175,9 @@ public class PostViewerActivity extends AppCompatActivity {
         });
         buttonPostComments.setOnClickListener(v -> showReplyDialog(rootMessage));
         textPostViewerMeta.setOnClickListener(v -> openUserProfile(post == null ? null : post.poster));
+        textPostViewerAuthorAvatar.setOnClickListener(v -> openUserProfile(post == null ? null : post.poster));
+        textPostViewerAuthorAvatar.setClickable(true);
+        textPostViewerAuthorAvatar.setFocusable(true);
         buttonPostBookmark.setOnClickListener(v -> {
             if (AppData.togglePostBookmark(post)) {
                 refreshUi();

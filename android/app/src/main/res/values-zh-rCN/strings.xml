@@ -130,6 +130,10 @@
     <string name="filter_comments">评论</string>
     <string name="filter_mentions">@我</string>
 
+    <string name="chart_period_intraday">分时</string>
+    <string name="chart_period_day">日K</string>
+    <string name="chart_period_week">周K</string>
+    <string name="chart_period_month">月K</string>
     <string name="market_title">校园热度市场</string>
     <string name="market_subtitle">把每个学校每天的发帖、回复和点赞汇总成实时热度指数，作为跨校园的交易标的。</string>
     <string name="market_demo_badge">实时热度</string>
