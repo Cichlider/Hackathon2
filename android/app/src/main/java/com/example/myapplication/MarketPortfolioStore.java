@@ -309,6 +309,47 @@ public final class MarketPortfolioStore {
         );
     }
 
+    // ── Unit-based convenience wrappers ──────────────────────────────────────
+
+    /** Buy `units` of a long position at `unitPrice` each. */
+    public static TradeResult buyUnits(Context context, String forumKey, int units, int unitPrice) {
+        if (units <= 0) {
+            return new TradeResult(TradeResult.STATUS_INVALID_AMOUNT, 0, 0, 0, getCashBalance(context), getCashBalance(context), unitPrice, 0);
+        }
+        return buy(context, forumKey, units * unitPrice, unitPrice);
+    }
+
+    /** Close `units` of a long position at `unitPrice` each. */
+    public static TradeResult sellUnits(Context context, String forumKey, int units, int unitPrice) {
+        if (units <= 0) {
+            return new TradeResult(TradeResult.STATUS_INVALID_AMOUNT, 0, 0, 0, getCashBalance(context), getCashBalance(context), unitPrice, 0);
+        }
+        return sell(context, forumKey, units * unitPrice, unitPrice);
+    }
+
+    /** Open a short on `units` at `unitPrice` each (margin = units × unitPrice). */
+    public static TradeResult openShortUnits(Context context, String forumKey, int units, int unitPrice) {
+        if (units <= 0) {
+            return new TradeResult(TradeResult.STATUS_INVALID_AMOUNT, 0, 0, 0, getCashBalance(context), getCashBalance(context), unitPrice, 0);
+        }
+        return openShort(context, forumKey, units * unitPrice, unitPrice);
+    }
+
+    /** Close `units` of an existing short position. Entry price is derived from stored cost/units. */
+    public static TradeResult closeShortUnits(Context context, String forumKey, int units, int unitPrice) {
+        if (units <= 0) {
+            return new TradeResult(TradeResult.STATUS_INVALID_AMOUNT, 0, 0, 0, getCashBalance(context), getCashBalance(context), unitPrice, 0);
+        }
+        SharedPreferences prefs = prefs(context);
+        int shortUnits = prefs.getInt(KEY_SHORT_UNITS_PREFIX + forumKey, 0);
+        int shortCost = prefs.getInt(KEY_SHORT_COST_PREFIX + forumKey, 0);
+        int entryPrice = (shortUnits > 0) ? Math.round((float) shortCost / shortUnits) : unitPrice;
+        if (entryPrice <= 0) entryPrice = unitPrice;
+        return closeShort(context, forumKey, units * entryPrice, unitPrice);
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+
     private static SharedPreferences prefs(Context context) {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }

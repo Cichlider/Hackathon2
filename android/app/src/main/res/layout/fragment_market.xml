@@ -315,7 +315,7 @@
                 android:layout_marginTop="10dp"
                 android:background="@drawable/bg_search_bar"
                 android:gravity="center_vertical"
-                android:hint="@string/market_buy_amount_hint"
+                android:hint="@string/market_quantity_hint"
                 android:inputType="number"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
@@ -343,7 +343,7 @@
                     android:layout_height="48dp"
                     android:layout_weight="1"
                     android:backgroundTint="@color/accent_strong"
-                    android:text="@string/action_buy"
+                    android:text="@string/action_open_position"
                     android:textAllCaps="false"
                     android:textColor="@color/white" />
 
@@ -354,7 +354,7 @@
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
                     android:backgroundTint="@color/market_loss"
-                    android:text="@string/action_sell"
+                    android:text="@string/action_close_position"
                     android:textAllCaps="false"
                     android:textColor="@color/white" />
             </LinearLayout>
@@ -366,6 +366,16 @@
                 android:layout_marginTop="12dp"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/textTradeExplain"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="@string/market_trade_explain"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="@color/ink_tertiary"
+                android:lineSpacingExtra="2dp" />
         </LinearLayout>
 
         <TextView

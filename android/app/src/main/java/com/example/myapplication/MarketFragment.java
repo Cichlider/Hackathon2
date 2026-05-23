@@ -62,6 +62,7 @@ public class MarketFragment extends Fragment implements RefreshablePage {
     private TextView textTradeResult;
     private LinearLayout layoutMarketPositions;
     private TextView textPositionEmpty;
+    private TextView textTradeExplain;
     private String selectedMarketKey;
     private String lastTradeMessage;
     private int lastTradeStatus = -1;
@@ -114,6 +115,7 @@ public class MarketFragment extends Fragment implements RefreshablePage {
         textTradeResult = view.findViewById(R.id.textTradeResult);
         layoutMarketPositions = view.findViewById(R.id.layoutMarketPositions);
         textPositionEmpty = view.findViewById(R.id.textPositionEmpty);
+        textTradeExplain = view.findViewById(R.id.textTradeExplain);
 
         if (savedInstanceState != null) {
             selectedMarketKey = savedInstanceState.getString(STATE_SELECTED_MARKET);
@@ -138,12 +140,8 @@ public class MarketFragment extends Fragment implements RefreshablePage {
             public void afterTextChanged(Editable s) {
             }
         });
-        buttonTradeBuy.setOnClickListener(v -> {
-            if ("long".equals(tradeMode)) handleBuy(); else handleOpenShort();
-        });
-        buttonTradeSell.setOnClickListener(v -> {
-            if ("long".equals(tradeMode)) handleSell(); else handleCloseShort();
-        });
+        buttonTradeBuy.setOnClickListener(v -> handleBuy());
+        buttonTradeSell.setOnClickListener(v -> handleSell());
 
         refreshContent();
     }
@@ -271,7 +269,8 @@ public class MarketFragment extends Fragment implements RefreshablePage {
         textMarketForumName.setText(AppData.getForumLabel(requireContext(), selectedMarketKey));
         textMarketForumName.setTextColor(onColor);
         int livePrice = getLivePrice(market);
-        textMarketIndex.setText(getString(R.string.market_index_format, livePrice));
+        int heatIndex = market.getHeatIndex();
+        textMarketIndex.setText(getString(R.string.market_index_format, heatIndex));
         textMarketIndex.setTextColor(onColor);
         textMarketChange.setText(getString(R.string.market_change_today, formatPercent(getLiveDayChangePercent(market, livePrice))));
         textMarketChange.setTextColor(onColor);
@@ -321,32 +320,35 @@ public class MarketFragment extends Fragment implements RefreshablePage {
         CampusMarketRepository.SchoolMarket market = CampusMarketRepository.getMarket(selectedMarketKey);
         MarketPortfolioStore.PortfolioSnapshot snapshot = MarketPortfolioStore.getPortfolio(requireContext());
         int currentCash = snapshot.getCashBalance();
-        int requestedSpend = parsePositiveInt(inputTradeAmount.getText().toString());
+        int units = parsePositiveInt(inputTradeAmount.getText().toString());
 
-        if (requestedSpend <= 0) {
+        if (units <= 0) {
             textTradeEstimate.setText(R.string.market_estimate_placeholder);
             setTradeButtonStates(false, false);
             return;
         }
 
         int unitPrice = getLivePrice(market);
+        int totalCost = units * unitPrice;
 
         if ("short".equals(tradeMode)) {
-            // 做空 mode: button1 = open short, button2 = close short
-            MarketPortfolioStore.ShortPositionSnapshot shortPos = findShortPosition(snapshot.getShortPositions(), selectedMarketKey);
-            int shortFilledUnits = requestedSpend / unitPrice;
-            boolean canOpenShort = requestedSpend <= currentCash && shortFilledUnits > 0;
-            boolean canCloseShort = shortPos != null && shortPos.getUnits() > 0
-                    && requestedSpend / shortPos.getEntryPrice() > 0
-                    && requestedSpend / shortPos.getEntryPrice() <= shortPos.getUnits();
-            if (shortFilledUnits <= 0) {
-                textTradeEstimate.setText(R.string.market_transaction_low_amount);
-                setTradeButtonStates(false, false);
-                return;
-            }
+            // 做空: Open = open short, Close = close short
+            MarketPortfolioStore.ShortPositionSnapshot shortPos =
+                    findShortPosition(snapshot.getShortPositions(), selectedMarketKey);
+            boolean canOpenShort = totalCost <= currentCash;
+            boolean canCloseShort = shortPos != null && units <= shortPos.getUnits();
+
             if (canOpenShort || canCloseShort) {
-                int unfilled = requestedSpend - shortFilledUnits * unitPrice;
-                textTradeEstimate.setText(getString(R.string.market_estimate_format, requestedSpend, shortFilledUnits, unitPrice, unfilled));
+                if (canOpenShort) {
+                    textTradeEstimate.setText(getString(
+                            R.string.market_estimate_open, totalCost, units, unitPrice));
+                } else {
+                    // close short estimate
+                    int pnl = (shortPos.getEntryPrice() - unitPrice) * units;
+                    int receive = units * shortPos.getEntryPrice(); // margin returned
+                    textTradeEstimate.setText(getString(
+                            R.string.market_estimate_close, receive, formatSignedTokens(pnl)));
+                }
             } else {
                 textTradeEstimate.setText(R.string.market_transaction_insufficient_balance);
             }
@@ -354,46 +356,42 @@ public class MarketFragment extends Fragment implements RefreshablePage {
             return;
         }
 
-        // 做多 mode
-        MarketPortfolioStore.PositionSnapshot selectedPosition = findPosition(snapshot.getPositions(), selectedMarketKey);
-        int filledUnits = requestedSpend / unitPrice;
-        if (filledUnits <= 0) {
-            textTradeEstimate.setText(R.string.market_transaction_low_amount);
-            setTradeButtonStates(false, false);
-            return;
-        }
-
-        int unfilled = requestedSpend - (filledUnits * unitPrice);
-        boolean canBuy = requestedSpend <= currentCash;
-        boolean canSell = selectedPosition != null && requestedSpend <= selectedPosition.getCurrentValue();
+        // 做多: Open = buy, Close = sell
+        MarketPortfolioStore.PositionSnapshot longPos =
+                findPosition(snapshot.getPositions(), selectedMarketKey);
+        boolean canBuy = totalCost <= currentCash;
+        boolean canSell = longPos != null && units <= longPos.getUnits();
 
         if (canBuy || canSell) {
-            textTradeEstimate.setText(getString(
-                    R.string.market_estimate_format,
-                    requestedSpend,
-                    filledUnits,
-                    unitPrice,
-                    unfilled
-            ));
-        } else if (selectedPosition == null || selectedPosition.getUnits() <= 0) {
-            textTradeEstimate.setText(R.string.market_transaction_insufficient_balance);
+            if (canBuy) {
+                textTradeEstimate.setText(getString(
+                        R.string.market_estimate_open, totalCost, units, unitPrice));
+            } else {
+                // close long estimate
+                int pnl = (unitPrice - longPos.getAverageCost()) * units;
+                int receive = units * unitPrice;
+                textTradeEstimate.setText(getString(
+                        R.string.market_estimate_close, receive, formatSignedTokens(pnl)));
+            }
         } else {
-            textTradeEstimate.setText(R.string.market_transaction_insufficient_trade_capacity);
+            textTradeEstimate.setText(R.string.market_transaction_insufficient_balance);
         }
 
         setTradeButtonStates(canBuy, canSell);
     }
 
     private void handleBuy() {
+        // Buy / Open: in 做多 mode → open long; in 做空 mode → open short
         CampusMarketRepository.SchoolMarket market = CampusMarketRepository.getMarket(selectedMarketKey);
-        int requestedSpend = parsePositiveInt(inputTradeAmount.getText().toString());
+        int units = parsePositiveInt(inputTradeAmount.getText().toString());
         int unitPrice = getLivePrice(market);
-        MarketPortfolioStore.TradeResult result = MarketPortfolioStore.buy(
-                requireContext(),
-                selectedMarketKey,
-                requestedSpend,
-                unitPrice
-        );
+
+        MarketPortfolioStore.TradeResult result;
+        if ("short".equals(tradeMode)) {
+            result = MarketPortfolioStore.openShortUnits(requireContext(), selectedMarketKey, units, unitPrice);
+        } else {
+            result = MarketPortfolioStore.buyUnits(requireContext(), selectedMarketKey, units, unitPrice);
+        }
 
         if (result.getStatus() == MarketPortfolioStore.TradeResult.STATUS_SUCCESS) {
             lastTradeMessage = getString(
@@ -414,8 +412,8 @@ public class MarketFragment extends Fragment implements RefreshablePage {
 
         if (result.getStatus() == MarketPortfolioStore.TradeResult.STATUS_INSUFFICIENT_BALANCE) {
             lastTradeMessage = getString(R.string.market_transaction_insufficient_balance);
-        } else if (result.getStatus() == MarketPortfolioStore.TradeResult.STATUS_BELOW_UNIT_PRICE) {
-            lastTradeMessage = getString(R.string.market_transaction_low_amount);
+        } else if (result.getStatus() == MarketPortfolioStore.TradeResult.STATUS_INVALID_AMOUNT) {
+            lastTradeMessage = getString(R.string.market_transaction_invalid_amount);
         } else {
             lastTradeMessage = getString(R.string.market_transaction_invalid_amount);
         }
@@ -424,15 +422,17 @@ public class MarketFragment extends Fragment implements RefreshablePage {
     }
 
     private void handleSell() {
+        // Sell / Close: in 做多 mode → close long; in 做空 mode → close short
         CampusMarketRepository.SchoolMarket market = CampusMarketRepository.getMarket(selectedMarketKey);
-        int requestedValue = parsePositiveInt(inputTradeAmount.getText().toString());
+        int units = parsePositiveInt(inputTradeAmount.getText().toString());
         int unitPrice = getLivePrice(market);
-        MarketPortfolioStore.TradeResult result = MarketPortfolioStore.sell(
-                requireContext(),
-                selectedMarketKey,
-                requestedValue,
-                unitPrice
-        );
+
+        MarketPortfolioStore.TradeResult result;
+        if ("short".equals(tradeMode)) {
+            result = MarketPortfolioStore.closeShortUnits(requireContext(), selectedMarketKey, units, unitPrice);
+        } else {
+            result = MarketPortfolioStore.sellUnits(requireContext(), selectedMarketKey, units, unitPrice);
+        }
 
         if (result.getStatus() == MarketPortfolioStore.TradeResult.STATUS_SUCCESS) {
             lastTradeMessage = getString(
@@ -455,8 +455,10 @@ public class MarketFragment extends Fragment implements RefreshablePage {
             lastTradeMessage = getString(R.string.market_transaction_no_position);
         } else if (result.getStatus() == MarketPortfolioStore.TradeResult.STATUS_INSUFFICIENT_POSITION) {
             lastTradeMessage = getString(R.string.market_transaction_insufficient_position);
-        } else if (result.getStatus() == MarketPortfolioStore.TradeResult.STATUS_BELOW_UNIT_PRICE) {
-            lastTradeMessage = getString(R.string.market_transaction_low_amount);
+        } else if (result.getStatus() == MarketPortfolioStore.TradeResult.STATUS_NO_SHORT_POSITION) {
+            lastTradeMessage = getString(R.string.market_transaction_no_short_position);
+        } else if (result.getStatus() == MarketPortfolioStore.TradeResult.STATUS_INSUFFICIENT_SHORT_POSITION) {
+            lastTradeMessage = getString(R.string.market_transaction_insufficient_short_position);
         } else {
             lastTradeMessage = getString(R.string.market_transaction_invalid_amount);
         }
@@ -532,63 +534,6 @@ public class MarketFragment extends Fragment implements RefreshablePage {
         }
     }
 
-    private void handleOpenShort() {
-        CampusMarketRepository.SchoolMarket market = CampusMarketRepository.getMarket(selectedMarketKey);
-        int requestedSpend = parsePositiveInt(inputTradeAmount.getText().toString());
-        int unitPrice = getLivePrice(market);
-        MarketPortfolioStore.TradeResult result = MarketPortfolioStore.openShort(
-                requireContext(), selectedMarketKey, requestedSpend, unitPrice);
-        if (result.getStatus() == MarketPortfolioStore.TradeResult.STATUS_SUCCESS) {
-            lastTradeMessage = getString(R.string.market_short_success,
-                    result.getFilledUnits(), AppData.getForumLabel(requireContext(), selectedMarketKey),
-                    result.getCashBefore(), result.getCashAfter(), result.getPriceAfterTrade());
-            lastTradeStatus = result.getStatus();
-            inputTradeAmount.setText("");
-            Toast.makeText(requireContext(), lastTradeMessage, Toast.LENGTH_SHORT).show();
-            refreshContent();
-            host().refreshAllPages();
-            return;
-        }
-        if (result.getStatus() == MarketPortfolioStore.TradeResult.STATUS_INSUFFICIENT_BALANCE) {
-            lastTradeMessage = getString(R.string.market_transaction_insufficient_balance);
-        } else if (result.getStatus() == MarketPortfolioStore.TradeResult.STATUS_BELOW_UNIT_PRICE) {
-            lastTradeMessage = getString(R.string.market_transaction_low_amount);
-        } else {
-            lastTradeMessage = getString(R.string.market_transaction_invalid_amount);
-        }
-        lastTradeStatus = result.getStatus();
-        renderTradeResult();
-    }
-
-    private void handleCloseShort() {
-        CampusMarketRepository.SchoolMarket market = CampusMarketRepository.getMarket(selectedMarketKey);
-        int requestedValue = parsePositiveInt(inputTradeAmount.getText().toString());
-        int unitPrice = getLivePrice(market);
-        MarketPortfolioStore.TradeResult result = MarketPortfolioStore.closeShort(
-                requireContext(), selectedMarketKey, requestedValue, unitPrice);
-        if (result.getStatus() == MarketPortfolioStore.TradeResult.STATUS_SUCCESS) {
-            lastTradeMessage = getString(R.string.market_close_short_success,
-                    result.getFilledUnits(), AppData.getForumLabel(requireContext(), selectedMarketKey),
-                    result.getCashBefore(), result.getCashAfter(), result.getPriceAfterTrade());
-            lastTradeStatus = result.getStatus();
-            inputTradeAmount.setText("");
-            Toast.makeText(requireContext(), lastTradeMessage, Toast.LENGTH_SHORT).show();
-            refreshContent();
-            host().refreshAllPages();
-            return;
-        }
-        if (result.getStatus() == MarketPortfolioStore.TradeResult.STATUS_NO_SHORT_POSITION) {
-            lastTradeMessage = getString(R.string.market_transaction_no_short_position);
-        } else if (result.getStatus() == MarketPortfolioStore.TradeResult.STATUS_INSUFFICIENT_SHORT_POSITION) {
-            lastTradeMessage = getString(R.string.market_transaction_insufficient_short_position);
-        } else if (result.getStatus() == MarketPortfolioStore.TradeResult.STATUS_BELOW_UNIT_PRICE) {
-            lastTradeMessage = getString(R.string.market_transaction_low_amount);
-        } else {
-            lastTradeMessage = getString(R.string.market_transaction_invalid_amount);
-        }
-        lastTradeStatus = result.getStatus();
-        renderTradeResult();
-    }
 
     private void setupTradeModeChips() {
         if (layoutTradeMode == null) return;
@@ -630,21 +575,8 @@ public class MarketFragment extends Fragment implements RefreshablePage {
 
     private void updateTradeModeButtons() {
         if (buttonTradeBuy == null || buttonTradeSell == null) return;
-        if ("long".equals(tradeMode)) {
-            buttonTradeBuy.setText(R.string.market_trade_long);
-            buttonTradeSell.setText(R.string.market_close_long);
-            buttonTradeBuy.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                    ContextCompat.getColor(requireContext(), R.color.accent_strong)));
-            buttonTradeSell.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                    ContextCompat.getColor(requireContext(), R.color.market_loss)));
-        } else {
-            buttonTradeBuy.setText(R.string.market_trade_short);
-            buttonTradeSell.setText(R.string.market_close_short);
-            buttonTradeBuy.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                    ContextCompat.getColor(requireContext(), R.color.market_loss)));
-            buttonTradeSell.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                    ContextCompat.getColor(requireContext(), R.color.accent_strong)));
-        }
+        // Labels are always 买入开仓 / 卖出平仓; just refresh estimate on mode change
+        updateTradeEstimate();
     }
 
     private void setTradeButtonStates(boolean buyEnabled, boolean sellEnabled) {
@@ -876,13 +808,13 @@ public class MarketFragment extends Fragment implements RefreshablePage {
         List<String> labels = new ArrayList<>();
         switch (selectedPeriod) {
             case "intraday": {
-                // Trading session hours: 9:30 - 15:00 spread across candleCount candles
-                int[] minuteMarks = {570, 600, 660, 720, 780, 810, 840, 870};
-                int step = Math.max(1, minuteMarks.length / Math.max(1, candleCount));
+                // Last candle = current system time; go back ~30min per candle
+                int nowMinutes = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE);
+                int stepMinutes = 30;
                 for (int i = 0; i < candleCount; i++) {
-                    int minuteIdx = (int)(((float) i / Math.max(1, candleCount - 1)) * (minuteMarks.length - 1));
-                    minuteIdx = Math.max(0, Math.min(minuteMarks.length - 1, minuteIdx));
-                    int totalMin = minuteMarks[minuteIdx];
+                    int offset = (candleCount - 1 - i) * stepMinutes;
+                    int totalMin = nowMinutes - offset;
+                    if (totalMin < 0) totalMin += 24 * 60;
                     labels.add(String.format(Locale.US, "%d:%02d", totalMin / 60, totalMin % 60));
                 }
                 break;

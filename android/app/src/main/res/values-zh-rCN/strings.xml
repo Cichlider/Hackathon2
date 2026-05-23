@@ -176,6 +176,12 @@
     <string name="market_close_long">平多</string>
     <string name="market_trade_short">做空</string>
     <string name="market_close_short">平空</string>
+    <string name="action_open_position">买入开仓</string>
+    <string name="action_close_position">卖出平仓</string>
+    <string name="market_quantity_hint">数量（手）</string>
+    <string name="market_trade_explain">做多表示你认为该学校热度会上涨；做空表示你认为该学校热度会下跌。买入开仓用于建立仓位，卖出平仓用于关闭仓位并结算盈亏。</string>
+    <string name="market_estimate_open">花费 %1$d 🪙（%2$d 手 × %3$d）</string>
+    <string name="market_estimate_close">回收 %1$d 🪙  ·  预计盈亏 %2$s 🪙</string>
     <string name="market_position_type_long">多仓</string>
     <string name="market_position_type_short">空仓</string>
     <string name="market_position_short_meta">%1$d 份 · 入场 %2$d</string>

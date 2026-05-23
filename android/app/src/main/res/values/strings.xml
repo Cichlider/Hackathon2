@@ -176,6 +176,12 @@
     <string name="market_close_long">Close Long</string>
     <string name="market_trade_short">Short</string>
     <string name="market_close_short">Close Short</string>
+    <string name="action_open_position">Buy / Open</string>
+    <string name="action_close_position">Sell / Close</string>
+    <string name="market_quantity_hint">Qty (units)</string>
+    <string name="market_trade_explain">Long = you think the heat will rise. Short = you think it will fall. "Open" enters a new position; "Close" exits it and settles P&amp;L.</string>
+    <string name="market_estimate_open">Cost: %1$d 🪙 (%2$d × %3$d)</string>
+    <string name="market_estimate_close">Receive: %1$d 🪙  ·  Est. P&amp;L: %2$s 🪙</string>
     <string name="market_position_type_long">Long</string>
     <string name="market_position_type_short">Short</string>
     <string name="market_position_short_meta">%1$d units · entry %2$d</string>

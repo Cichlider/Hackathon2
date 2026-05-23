@@ -364,19 +364,6 @@ public class ChannelsFragment extends Fragment implements RefreshablePage {
         StringBuilder sb = new StringBuilder();
         if (isChinese) {
             sb.append("「").append(query).append("」共 ").append(total).append(" 篇帖子");
-            // Collect distinct topics (up to 3)
-            java.util.LinkedHashSet<String> themes = new java.util.LinkedHashSet<>();
-            for (Post p : posts) {
-                if (p.topic != null && !p.topic.isEmpty()) {
-                    // Use first 12 chars of topic as a short theme label
-                    String t = p.topic.length() > 14 ? p.topic.substring(0, 14) + "…" : p.topic;
-                    themes.add(t);
-                    if (themes.size() >= 3) break;
-                }
-            }
-            if (!themes.isEmpty()) {
-                sb.append("，涉及：").append(android.text.TextUtils.join("、", themes));
-            }
             sb.append("。\n\n");
             sb.append("🔥 最热讨论：「").append(hotPost.topic != null ? hotPost.topic : "").append("」");
             if (maxReplies > 0) sb.append("（").append(maxReplies).append(" 条回复）");
@@ -387,17 +374,6 @@ public class ChannelsFragment extends Fragment implements RefreshablePage {
             }
         } else {
             sb.append(total).append(" post").append(total > 1 ? "s" : "").append(" on \"").append(query).append("\"");
-            java.util.LinkedHashSet<String> themes = new java.util.LinkedHashSet<>();
-            for (Post p : posts) {
-                if (p.topic != null && !p.topic.isEmpty()) {
-                    String t = p.topic.length() > 14 ? p.topic.substring(0, 14) + "…" : p.topic;
-                    themes.add(t);
-                    if (themes.size() >= 3) break;
-                }
-            }
-            if (!themes.isEmpty()) {
-                sb.append(" covering: ").append(android.text.TextUtils.join(", ", themes));
-            }
             sb.append(".\n\n");
             sb.append("🔥 Most active: \"").append(hotPost.topic != null ? hotPost.topic : "").append("\"");
             if (maxReplies > 0) sb.append(" (").append(maxReplies).append(" replies)");
