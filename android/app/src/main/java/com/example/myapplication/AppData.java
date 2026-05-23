@@ -1438,11 +1438,68 @@ public final class AppData {
                 lateCoder,
                 zh ? "下周展示前要不要先统一界面术语？" : "Should we unify the UI wording before next week's demo?",
                 zh
-                        ? "现在不同页面里有“帖子 / 评论 / 回复”几种叫法，最好在正式演示前统一一下，不然视觉上已经成熟了，文案却会显得散。"
+                        ? "现在不同页面里有帖子、评论、回复几种叫法，最好在正式演示前统一一下，不然视觉上已经成熟了，文案却会显得散。"
                         : "We currently mix labels like post, comment, and reply across screens. It would be good to unify them before the live demo so the wording feels as polished as the UI.",
                 now - minutes(45),
                 9
         );
+
+        Post unswExam = createForumPost(
+                FORUM_UNSW,
+                compSurvivor,
+                zh ? "COMP1511 期末考试有哪些必考知识点？" : "What are the must-know topics for COMP1511 finals?",
+                zh
+                        ? "期末快到了，感觉链表和递归两块还是没吃透。有没有学长学姐整理过考纲重点？往年真题在哪里可以找到？"
+                        : "Finals are coming and I still can't get my head around linked lists and recursion. Has anyone compiled a cheat sheet? Where can I find past papers?",
+                now - minutes(88),
+                24
+        );
+        POST_CATEGORIES.put(unswExam.id, zh ? "期末" : "Finals");
+        Message unswExamReply1 = addComment(unswExam, anuSleepDeprived, null, now - minutes(80),
+                zh ? "链表的关键就是画图，每次指针变动前先在草稿纸上画清楚，考试不会出错。" : "Draw the diagram before every pointer step. If it's clear on paper you won't mess up in the exam.",
+                14);
+        addComment(unswExam, treeSage, unswExamReply1, now - minutes(75),
+                zh ? "同意，递归的话先写好 base case，剩下的自然就出来了。" : "Agreed. Nail the base case first and the rest follows naturally.",
+                8);
+        addComment(unswExam, deadlineVictim, null, now - minutes(70),
+                zh ? "CSE 的 past papers 在 UNSW Teams 上有，搜一下 COMP1511 那个频道。" : "Past papers are on UNSW Teams in the COMP1511 channel.",
+                11);
+
+        Post unswCafe = createForumPost(
+                FORUM_UNSW,
+                quacEnjoyer,
+                zh ? "UNSW 周边哪家咖啡好喝又不贵？" : "Best affordable coffee near UNSW?",
+                zh
+                        ? "图书馆旁边的那家最近涨价了，$7 一杯有点肉痛。有没有 Kensington 附近性价比高一点的选择？"
+                        : "The café next to the library just hiked prices to $7 a cup. Anyone know a better deal around Kensington?",
+                now - minutes(62),
+                18
+        );
+        POST_CATEGORIES.put(unswCafe.id, zh ? "社交" : "Social");
+        addComment(unswCafe, labPartner, null, now - minutes(55),
+                zh ? "Anzac Parade 上有一家叫 Brewtown 的，flat white 才 $4.5，味道还不错。" : "Brewtown on Anzac Parade does a flat white for $4.50 and it's actually good.",
+                9);
+        addComment(unswCafe, memberViewer, null, now - minutes(50),
+                zh ? "Main Walkway 上的 vending machine 咖啡 $2.5，紧急情况救命的。" : "The vending machine on Main Walkway does $2.50 coffee for emergencies.",
+                7);
+
+        Post unswIntern = createForumPost(
+                FORUM_UNSW,
+                uxPilot,
+                zh ? "大二学生能找到实习吗，还是要等大三？" : "Can second-year students land internships or is that a third-year thing?",
+                zh
+                        ? "看到很多 JD 写 penultimate，想知道大二学生有没有机会？还是先做一些 casual 的项目积累一下比较好？"
+                        : "Most JDs say penultimate student. Wondering if there's any point applying in second year or should I just build personal projects for now?",
+                now - minutes(40),
+                21
+        );
+        POST_CATEGORIES.put(unswIntern.id, zh ? "就业" : "Career");
+        addComment(unswIntern, studyBuddy, null, now - minutes(35),
+                zh ? "大二完全可以投。很多公司的 internship program 对年级要求没那么严，关键是 GitHub 要有东西。" : "Second year is fine. Plenty of companies don't care as long as your GitHub isn't empty.",
+                13);
+        addComment(unswIntern, adminViewer, null, now - minutes(30),
+                zh ? "小公司会更灵活，可以先从 startup 开始积累，再往大厂走。" : "Startups are more flexible about year level. Build experience there and use it to pitch the big names.",
+                10);
 
         Post usydPost = createForumPost(
                 FORUM_USYD,
@@ -1498,6 +1555,60 @@ public final class AppData {
                 2
         );
 
+        Post usydGroup = createForumPost(
+                FORUM_USYD,
+                lateCoder,
+                zh ? "Data Science 项目找搭档，要求有 Python 基础" : "Looking for a Data Science project partner – Python required",
+                zh
+                        ? "期末大作业要做一个情感分析项目，想找一两个有 Python 基础的同学一起做，最好对 NLP 有一点了解。可以私信或者直接在这里留言。"
+                        : "Working on a sentiment analysis project for the final and looking for 1-2 people with Python experience — ideally some NLP background. DM or reply here.",
+                now - minutes(72),
+                16
+        );
+        POST_CATEGORIES.put(usydGroup.id, zh ? "学习" : "Study");
+        Message usydGroupReply = addComment(usydGroup, quacEnjoyer, null, now - minutes(65),
+                zh ? "我有兴趣，本学期在学 NLTK，可以对接。" : "Interested — I've been working through NLTK this semester, happy to connect.",
+                7);
+        addComment(usydGroup, treeSage, usydGroupReply, now - minutes(60),
+                zh ? "我也想加，之前做过一个 Twitter 情感分析的小项目，经验可以分享。" : "Count me in too — I did a small Twitter sentiment classifier last semester, happy to share the approach.",
+                5);
+
+        Post usydFood = createForumPost(
+                FORUM_USYD,
+                anuSleepDeprived,
+                zh ? "Wentworth 食堂性价比下降了还是我变穷了" : "Is Wentworth getting worse or am I just broke now",
+                zh
+                        ? "感觉一年前 $12 能吃得很好，现在 $16 还只有一半的量。有没有其他地方推荐？Carslaw 对面那个怎么样？"
+                        : "I swear $12 used to feel like a feast. Now $16 gets me half the plate. Anyone know a better spot near Carslaw?",
+                now - minutes(55),
+                22
+        );
+        POST_CATEGORIES.put(usydFood.id, zh ? "生活" : "Life");
+        addComment(usydFood, memberViewer, null, now - minutes(48),
+                zh ? "Carslaw 对面的那家寿司卷非常划算，$10 可以吃饱。" : "The sushi rolls across from Carslaw are great value — $10 and actually filling.",
+                12);
+        addComment(usydFood, deadlineVictim, null, now - minutes(42),
+                zh ? "我现在就靠 Fisher Library 楼下的自动售货机撑过去……" : "I'm surviving exclusively on Fisher Library vending machines at this point…",
+                16);
+
+        Post usydExamAnxiety = createForumPost(
+                FORUM_USYD,
+                compSurvivor,
+                zh ? "期末前焦虑睡不着，有什么好办法吗？" : "Can't sleep before finals — anyone else or just me?",
+                zh
+                        ? "每次到期末前两周就开始失眠，脑子根本停不下来。试过冥想但效果不稳定，有没有真的有用的方法？"
+                        : "For the last two weeks before every finals period I can't switch off. Tried meditation but it's hit or miss. What actually works for you?",
+                now - minutes(38),
+                31
+        );
+        POST_CATEGORIES.put(usydExamAnxiety.id, zh ? "生活" : "Life");
+        addComment(usydExamAnxiety, uxPilot, null, now - minutes(32),
+                zh ? "把明天要做的事情写出来，放下手机，通常 20 分钟内就睡着了。" : "Write tomorrow's tasks down, put the phone away. Usually asleep within 20 minutes.",
+                18);
+        addComment(usydExamAnxiety, studyBuddy, null, now - minutes(28),
+                zh ? "我会把复习进度做成清单，每划掉一项都有成就感，焦虑感也少很多。" : "I make a checklist of what I've covered and tick things off. The sense of progress kills the anxiety.",
+                14);
+
         createForumPost(
                 FORUM_USYD,
                 adminViewer,
@@ -1551,6 +1662,63 @@ public final class AppData {
                         : "One more third-floor reply makes deep discussion feel natural even in the more casual forum.",
                 2
         );
+
+        Post umEvents = createForumPost(
+                FORUM_UM,
+                quacEnjoyer,
+                zh ? "本周有什么好玩的校园活动吗？" : "What's on campus this week worth going to?",
+                zh
+                        ? "最近几周一直宅在宿舍，想出去活动一下。有没有人知道本周有什么有意思的活动？社团的、学校的都可以。"
+                        : "Been stuck in my room for weeks. Anyone know what's on this week? Club events, talks, anything beats staring at the ceiling.",
+                now - minutes(78),
+                19
+        );
+        POST_CATEGORIES.put(umEvents.id, zh ? "社交" : "Social");
+        addComment(umEvents, memberViewer, null, now - minutes(70),
+                zh ? "周四晚上有电影社的放映，在 Student Hub，免费的。" : "Film club screening Thursday evening at Student Hub — it's free.",
+                10);
+        addComment(umEvents, labPartner, null, now - minutes(63),
+                zh ? "还有周五下午的语言交换活动，在 Main Library 三楼，超轻松的。" : "There's a language exchange Friday afternoon on the third floor of the Main Library. Very chill.",
+                8);
+
+        Post umStudyTips = createForumPost(
+                FORUM_UM,
+                treeSage,
+                zh ? "在宿舍怎么保持学习效率？我总是一坐下就刷手机" : "How do you stay productive in the dorms? I always end up on my phone",
+                zh
+                        ? "宿舍真的太舒适了根本坐不住，图书馆关门又早。有没有在宿舍也能高效学习的方法分享一下？"
+                        : "Dorm room is too comfy to study in, library closes early. How does anyone get anything done? Looking for real tactics not just 'put your phone away'.",
+                now - minutes(58),
+                28
+        );
+        POST_CATEGORIES.put(umStudyTips.id, zh ? "学习" : "Study");
+        addComment(umStudyTips, anuSleepDeprived, null, now - minutes(50),
+                zh ? "我把手机放到房间另一边充电，物理距离真的有用。" : "I charge my phone across the room. Physical distance actually works.",
+                15);
+        addComment(umStudyTips, compSurvivor, null, now - minutes(44),
+                zh ? "Pomodoro 番茄工作法，25 分钟专注 + 5 分钟休息，不骗你效率起飞了。" : "Pomodoro method — 25 minutes focus, 5 minute break. Sounds dumb but my output tripled.",
+                12);
+        addComment(umStudyTips, deadlineVictim, null, now - minutes(38),
+                zh ? "我现在学会了：把作业拆成小块，每完成一块就奖励自己看一集剧。" : "Break tasks into tiny chunks and allow one episode per chunk completed. Weirdly motivating.",
+                9);
+
+        Post umInternship = createForumPost(
+                FORUM_UM,
+                studyBuddy,
+                zh ? "商科的实习好找吗？我投了十几家都没回音" : "Is it this hard to get a commerce internship for everyone or just me?",
+                zh
+                        ? "已经海投了十几家公司的实习，只有两家给面试邀请。不知道是简历问题还是现在市场真的太难了，求有经验的同学支招。"
+                        : "Applied to over 15 internships and only heard back from two. Don't know if it's my resume or the market. Anyone had success recently?",
+                now - minutes(36),
+                25
+        );
+        POST_CATEGORIES.put(umInternship.id, zh ? "就业" : "Career");
+        addComment(umInternship, uxPilot, null, now - minutes(28),
+                zh ? "找朋友帮你改一下简历再投，我当时改了一版点击率直接翻倍。" : "Get someone to review your resume before the next batch. One revision doubled my callback rate.",
+                16);
+        addComment(umInternship, adminViewer, null, now - minutes(22),
+                zh ? "LinkedIn 内推比直接投效果好很多，试试找 UM 校友。" : "LinkedIn referrals beat cold applications. Try searching for UM alumni at the companies you want.",
+                13);
 
         createForumPost(
                 FORUM_UM,

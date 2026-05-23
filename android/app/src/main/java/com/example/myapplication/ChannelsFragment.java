@@ -327,73 +327,86 @@ public class ChannelsFragment extends Fragment implements RefreshablePage {
         if (posts == null || posts.isEmpty()) return "";
         boolean isChinese = "zh-CN".equals(UiPreferences.getLanguageTag(requireContext()));
         int total = posts.size();
-        StringBuilder sb = new StringBuilder();
 
-        // Opening sentence
-        if (isChinese) {
-            sb.append("共找到 ").append(total).append(" 篇与「").append(query).append("」相关的帖子。");
-        } else {
-            sb.append("Found ").append(total).append(" post").append(total > 1 ? "s" : "")
-              .append(" related to \"").append(query).append("\".");
-        }
+        // Find the post with most replies and highest vote
+        Post hotPost = posts.get(0);
+        int maxReplies = 0;
+        int maxVote = Integer.MIN_VALUE;
+        Post topVotePost = posts.get(0);
+        Message bestReply = null;
+        int bestReplyScore = Integer.MIN_VALUE;
 
-        // Summarise up to 3 posts
-        int limit = Math.min(3, total);
-        for (int i = 0; i < limit; i++) {
-            Post post = posts.get(i);
-            String topic = (post.topic != null && !post.topic.isEmpty()) ? post.topic : "";
-            String body = AppData.getPostBody(post);
-            if (body != null && body.length() > 80) body = body.substring(0, 80) + "…";
-
-            // Find the most upvoted non-root reply
-            ArrayList<Message> allMessages = AppData.getMessages(post);
-            Message rootMsg = AppData.getRootMessage(post);
-            UUID rootId = (rootMsg != null) ? rootMsg.id() : null;
-            Message topReply = null;
-            int topScore = Integer.MIN_VALUE;
-            for (Message m : allMessages) {
+        for (Post post : posts) {
+            ArrayList<Message> msgs = AppData.getMessages(post);
+            Message root = AppData.getRootMessage(post);
+            UUID rootId = root != null ? root.id() : null;
+            int replyCount = 0;
+            for (Message m : msgs) {
                 if (rootId != null && m.id().equals(rootId)) continue;
+                replyCount++;
                 int score = AppData.getMessageVoteScore(m);
-                if (score > topScore) {
-                    topScore = score;
-                    topReply = m;
+                if (score > bestReplyScore) {
+                    bestReplyScore = score;
+                    bestReply = m;
                 }
             }
-
-            sb.append("\n\n");
-            if (isChinese) {
-                if (!topic.isEmpty()) sb.append("「").append(topic).append("」");
-                if (body != null && !body.isEmpty()) {
-                    sb.append("：").append(body);
-                }
-                if (topReply != null && topReply.message() != null && !topReply.message().isEmpty()) {
-                    String r = topReply.message();
-                    if (r.length() > 50) r = r.substring(0, 50) + "…";
-                    sb.append(" 热门评论：").append(r);
-                }
-            } else {
-                if (!topic.isEmpty()) sb.append("\"").append(topic).append("\"");
-                if (body != null && !body.isEmpty()) {
-                    sb.append(": ").append(body);
-                }
-                if (topReply != null && topReply.message() != null && !topReply.message().isEmpty()) {
-                    String r = topReply.message();
-                    if (r.length() > 50) r = r.substring(0, 50) + "…";
-                    sb.append(" Top comment: ").append(r);
-                }
+            if (replyCount > maxReplies) {
+                maxReplies = replyCount;
+                hotPost = post;
+            }
+            int pVote = AppData.getPostVoteScore(post);
+            if (pVote > maxVote) {
+                maxVote = pVote;
+                topVotePost = post;
             }
         }
 
-        // Tail if more posts
-        if (total > 3) {
-            sb.append("\n\n");
-            if (isChinese) {
-                sb.append("另有 ").append(total - 3).append(" 篇相关内容，可在下方列表查看。");
-            } else {
-                sb.append("Plus ").append(total - 3).append(" more result").append(total - 3 > 1 ? "s" : "").append(" listed below.");
+        StringBuilder sb = new StringBuilder();
+        if (isChinese) {
+            sb.append("「").append(query).append("」共 ").append(total).append(" 篇帖子");
+            // Collect distinct topics (up to 3)
+            java.util.LinkedHashSet<String> themes = new java.util.LinkedHashSet<>();
+            for (Post p : posts) {
+                if (p.topic != null && !p.topic.isEmpty()) {
+                    // Use first 12 chars of topic as a short theme label
+                    String t = p.topic.length() > 14 ? p.topic.substring(0, 14) + "…" : p.topic;
+                    themes.add(t);
+                    if (themes.size() >= 3) break;
+                }
+            }
+            if (!themes.isEmpty()) {
+                sb.append("，涉及：").append(android.text.TextUtils.join("、", themes));
+            }
+            sb.append("。\n\n");
+            sb.append("🔥 最热讨论：「").append(hotPost.topic != null ? hotPost.topic : "").append("」");
+            if (maxReplies > 0) sb.append("（").append(maxReplies).append(" 条回复）");
+            if (bestReply != null && bestReply.message() != null && !bestReply.message().isEmpty()) {
+                String r = bestReply.message().replace("\n", " ");
+                if (r.length() > 45) r = r.substring(0, 45) + "…";
+                sb.append("\n💬 高赞留言：").append(r);
+            }
+        } else {
+            sb.append(total).append(" post").append(total > 1 ? "s" : "").append(" on \"").append(query).append("\"");
+            java.util.LinkedHashSet<String> themes = new java.util.LinkedHashSet<>();
+            for (Post p : posts) {
+                if (p.topic != null && !p.topic.isEmpty()) {
+                    String t = p.topic.length() > 14 ? p.topic.substring(0, 14) + "…" : p.topic;
+                    themes.add(t);
+                    if (themes.size() >= 3) break;
+                }
+            }
+            if (!themes.isEmpty()) {
+                sb.append(" covering: ").append(android.text.TextUtils.join(", ", themes));
+            }
+            sb.append(".\n\n");
+            sb.append("🔥 Most active: \"").append(hotPost.topic != null ? hotPost.topic : "").append("\"");
+            if (maxReplies > 0) sb.append(" (").append(maxReplies).append(" replies)");
+            if (bestReply != null && bestReply.message() != null && !bestReply.message().isEmpty()) {
+                String r = bestReply.message().replace("\n", " ");
+                if (r.length() > 45) r = r.substring(0, 45) + "…";
+                sb.append("\n💬 Top reply: ").append(r);
             }
         }
-
         return sb.toString();
     }
 }

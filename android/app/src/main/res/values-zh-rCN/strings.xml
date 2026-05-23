@@ -168,6 +168,17 @@
     <string name="market_transaction_insufficient_position">当前仓位价值不足，无法完成这次卖出。</string>
     <string name="market_transaction_insufficient_trade_capacity">这笔金额同时超过了你的可用余额和当前仓位价值。</string>
     <string name="market_transaction_low_amount">这笔金额还买不到 1 个单位，可以再加一点。</string>
+    <string name="market_transaction_no_short_position">暂无空仓可平。</string>
+    <string name="market_transaction_insufficient_short_position">空仓份额不足。</string>
+    <string name="market_short_success">做空 %1$d 份 %2$s 成功，余额 %3$d → %4$d，入场价 %5$d。</string>
+    <string name="market_close_short_success">平空 %1$d 份 %2$s 成功，余额 %3$d → %4$d，离场价 %5$d。</string>
+    <string name="market_trade_long">做多</string>
+    <string name="market_close_long">平多</string>
+    <string name="market_trade_short">做空</string>
+    <string name="market_close_short">平空</string>
+    <string name="market_position_type_long">多仓</string>
+    <string name="market_position_type_short">空仓</string>
+    <string name="market_position_short_meta">%1$d 份 · 入场 %2$d</string>
     <string name="market_anu_pitch">平时比较稳，但到 deadline 周 ANU 的热度蜡烛会突然冲起来。</string>
     <string name="market_anu_trigger_1">COMP 作业堆叠带来的讨论高峰</string>
     <string name="market_anu_trigger_2">熬夜梗帖反复回流</string>
