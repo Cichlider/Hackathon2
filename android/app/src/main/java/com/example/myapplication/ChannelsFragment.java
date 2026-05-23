@@ -29,7 +29,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
+import java.util.UUID;
 
+import dao.model.Message;
 import dao.model.Post;
 
 public class ChannelsFragment extends Fragment implements RefreshablePage {
@@ -43,6 +45,8 @@ public class ChannelsFragment extends Fragment implements RefreshablePage {
     private ImageView imageChannelSearchIcon;
     private LinearLayout layoutChannelSearch;
     private LinearLayout layoutSearchAssistant;
+    private TextView textSearchAssistantTitle;
+    private TextView textSearchAssistantBody;
     private EditText inputChannelSearch;
     private ImageButton buttonClearSearch;
     private ImageButton buttonChannelsDrawer;
@@ -73,6 +77,8 @@ public class ChannelsFragment extends Fragment implements RefreshablePage {
         layoutChannelSearch = view.findViewById(R.id.layoutChannelSearch);
         layoutSearchAssistant = view.findViewById(R.id.layoutSearchAssistant);
         layoutSearchAssistant.setVisibility(View.GONE);
+        textSearchAssistantTitle = view.findViewById(R.id.textSearchAssistantTitle);
+        textSearchAssistantBody = view.findViewById(R.id.textSearchAssistantBody);
         inputChannelSearch = view.findViewById(R.id.inputChannelSearch);
         buttonClearSearch = view.findViewById(R.id.buttonClearSearch);
         recyclerPosts = view.findViewById(R.id.recyclerPosts);
@@ -181,6 +187,11 @@ public class ChannelsFragment extends Fragment implements RefreshablePage {
         } else {
             textFeedEmptyTitle.setText(AppData.getFeedEmptyTitle(requireContext()));
             textFeedEmptyBody.setText(AppData.getFeedEmptyBody(requireContext()));
+        }
+
+        if (!searchQuery.trim().isEmpty() && !empty && textSearchAssistantBody != null) {
+            textSearchAssistantBody.setText(buildAiSummary(posts, searchQuery.trim()));
+            layoutSearchAssistant.setVisibility(View.VISIBLE);
         }
     }
 
@@ -310,5 +321,79 @@ public class ChannelsFragment extends Fragment implements RefreshablePage {
 
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private String buildAiSummary(ArrayList<Post> posts, String query) {
+        if (posts == null || posts.isEmpty()) return "";
+        boolean isChinese = "zh-CN".equals(UiPreferences.getLanguageTag(requireContext()));
+        int total = posts.size();
+        StringBuilder sb = new StringBuilder();
+
+        // Opening sentence
+        if (isChinese) {
+            sb.append("共找到 ").append(total).append(" 篇与「").append(query).append("」相关的帖子。");
+        } else {
+            sb.append("Found ").append(total).append(" post").append(total > 1 ? "s" : "")
+              .append(" related to \"").append(query).append("\".");
+        }
+
+        // Summarise up to 3 posts
+        int limit = Math.min(3, total);
+        for (int i = 0; i < limit; i++) {
+            Post post = posts.get(i);
+            String topic = (post.topic != null && !post.topic.isEmpty()) ? post.topic : "";
+            String body = AppData.getPostBody(post);
+            if (body != null && body.length() > 80) body = body.substring(0, 80) + "…";
+
+            // Find the most upvoted non-root reply
+            ArrayList<Message> allMessages = AppData.getMessages(post);
+            Message rootMsg = AppData.getRootMessage(post);
+            UUID rootId = (rootMsg != null) ? rootMsg.id() : null;
+            Message topReply = null;
+            int topScore = Integer.MIN_VALUE;
+            for (Message m : allMessages) {
+                if (rootId != null && m.id().equals(rootId)) continue;
+                int score = AppData.getMessageVoteScore(m);
+                if (score > topScore) {
+                    topScore = score;
+                    topReply = m;
+                }
+            }
+
+            sb.append("\n\n");
+            if (isChinese) {
+                if (!topic.isEmpty()) sb.append("「").append(topic).append("」");
+                if (body != null && !body.isEmpty()) {
+                    sb.append("：").append(body);
+                }
+                if (topReply != null && topReply.message() != null && !topReply.message().isEmpty()) {
+                    String r = topReply.message();
+                    if (r.length() > 50) r = r.substring(0, 50) + "…";
+                    sb.append(" 热门评论：").append(r);
+                }
+            } else {
+                if (!topic.isEmpty()) sb.append("\"").append(topic).append("\"");
+                if (body != null && !body.isEmpty()) {
+                    sb.append(": ").append(body);
+                }
+                if (topReply != null && topReply.message() != null && !topReply.message().isEmpty()) {
+                    String r = topReply.message();
+                    if (r.length() > 50) r = r.substring(0, 50) + "…";
+                    sb.append(" Top comment: ").append(r);
+                }
+            }
+        }
+
+        // Tail if more posts
+        if (total > 3) {
+            sb.append("\n\n");
+            if (isChinese) {
+                sb.append("另有 ").append(total - 3).append(" 篇相关内容，可在下方列表查看。");
+            } else {
+                sb.append("Plus ").append(total - 3).append(" more result").append(total - 3 > 1 ? "s" : "").append(" listed below.");
+            }
+        }
+
+        return sb.toString();
     }
 }
