@@ -324,11 +324,10 @@ public class ChannelsFragment extends Fragment implements RefreshablePage {
     }
 
     private String buildAiSummary(ArrayList<Post> posts, String query) {
-        if (posts == null || posts.isEmpty()) return "";
-        boolean isChinese = "zh-CN".equals(UiPreferences.getLanguageTag(requireContext()));
-        int total = posts.size();
+        if (posts == null || posts.isEmpty()) {
+            return "";
+        }
 
-        // Find the post with most replies and highest vote
         Post hotPost = posts.get(0);
         int maxReplies = 0;
         int maxVote = Integer.MIN_VALUE;
@@ -361,28 +360,82 @@ public class ChannelsFragment extends Fragment implements RefreshablePage {
             }
         }
 
-        StringBuilder sb = new StringBuilder();
-        if (isChinese) {
-            sb.append("「").append(query).append("」共 ").append(total).append(" 篇帖子");
-            sb.append("。\n\n");
-            sb.append("🔥 最热讨论：「").append(hotPost.topic != null ? hotPost.topic : "").append("」");
-            if (maxReplies > 0) sb.append("（").append(maxReplies).append(" 条回复）");
-            if (bestReply != null && bestReply.message() != null && !bestReply.message().isEmpty()) {
-                String r = bestReply.message().replace("\n", " ");
-                if (r.length() > 45) r = r.substring(0, 45) + "…";
-                sb.append("\n💬 高赞留言：").append(r);
-            }
-        } else {
-            sb.append(total).append(" post").append(total > 1 ? "s" : "").append(" on \"").append(query).append("\"");
-            sb.append(".\n\n");
-            sb.append("🔥 Most active: \"").append(hotPost.topic != null ? hotPost.topic : "").append("\"");
-            if (maxReplies > 0) sb.append(" (").append(maxReplies).append(" replies)");
-            if (bestReply != null && bestReply.message() != null && !bestReply.message().isEmpty()) {
-                String r = bestReply.message().replace("\n", " ");
-                if (r.length() > 45) r = r.substring(0, 45) + "…";
-                sb.append("\n💬 Top reply: ").append(r);
+        String hotSummary = summarizePost(hotPost, query);
+        String topSummary = bestReply == null
+                ? summarizePost(topVotePost, query)
+                : summarizeReply(bestReply);
+        return "🔥 热议：" + limitSummary(hotSummary) + "\n"
+                + "💬 高赞：" + limitSummary(topSummary);
+    }
+
+    private String summarizePost(Post post, String query) {
+        String text = compactText((post == null ? "" : post.topic) + " " + AppData.getPostBodyPreview(post));
+        String lowered = text.toLowerCase(java.util.Locale.ROOT);
+        String normalizedQuery = query == null ? "" : query.trim();
+        if (containsAny(lowered, "comp", "lab", "cpu", "digital", "课程", "作业", "考试")) {
+            return "课程压力集中";
+        }
+        if (containsAny(lowered, "reply", "replies", "comment", "nest", "缩进", "回复", "评论")) {
+            return "回复层级要清晰";
+        }
+        if (containsAny(lowered, "reddit", "feed", "layout", "首页", "信息流", "版式")) {
+            return "首页更像信息流";
+        }
+        if (containsAny(lowered, "image", "photo", "logo", "图片", "配图", "标志")) {
+            return "配图呈现要干净";
+        }
+        if (containsAny(lowered, "search", "keyboard", "搜索", "键盘")) {
+            return "搜索体验要稳定";
+        }
+        if (!normalizedQuery.isEmpty()) {
+            return normalizedQuery + "讨论升温";
+        }
+        return text.isEmpty() ? "讨论正在升温" : text;
+    }
+
+    private String summarizeReply(Message reply) {
+        String text = compactText(reply == null ? "" : reply.message());
+        String lowered = text.toLowerCase(java.util.Locale.ROOT);
+        if (containsAny(lowered, "agree", "same", "赞成", "同意")) {
+            return "多数赞成这个方向";
+        }
+        if (containsAny(lowered, "clear", "obvious", "清楚", "明显")) {
+            return "结构清楚最重要";
+        }
+        if (containsAny(lowered, "mistake", "debug", "错误", "调试")) {
+            return "调试痛点明显";
+        }
+        if (containsAny(lowered, "reply", "nest", "thread", "回复", "层级")) {
+            return "回复层级需保留";
+        }
+        return text.isEmpty() ? "高赞观点集中" : text;
+    }
+
+    private boolean containsAny(String text, String... needles) {
+        for (String needle : needles) {
+            if (text.contains(needle)) {
+                return true;
             }
         }
-        return sb.toString();
+        return false;
+    }
+
+    private String compactText(String text) {
+        if (text == null) {
+            return "";
+        }
+        return text.replace('\n', ' ')
+                .replaceAll("\\s+", " ")
+                .replaceAll("[\"“”‘’]", "")
+                .trim();
+    }
+
+    private String limitSummary(String text) {
+        String compact = compactText(text);
+        int maxLength = 18;
+        if (compact.length() <= maxLength) {
+            return compact;
+        }
+        return compact.substring(0, maxLength - 1) + "…";
     }
 }

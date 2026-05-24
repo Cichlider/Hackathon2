@@ -1730,6 +1730,372 @@ public final class AppData {
                 now - minutes(34),
                 11
         );
+
+        Post anuLibrary = createForumPost(
+                FORUM_ANU,
+                labPartner,
+                zh ? "Chifley 二楼哪里适合小组讨论？" : "Where is good for group discussion on Chifley level 2?",
+                zh
+                        ? "明天要和三个人一起过 presentation，不想打扰安静区。有没有相对不吵、又能说话的位置？"
+                        : "I need to run through a presentation with three people tomorrow and don't want to annoy the quiet zone. Any good spots where talking is okay?",
+                now - minutes(26),
+                23
+        );
+        POST_CATEGORIES.put(anuLibrary.id, zh ? "学习" : "Study");
+        addComment(anuLibrary, studyBuddy, null, now - minutes(22),
+                zh ? "靠窗那排圆桌还不错，下午三点前通常有位置。" : "The round tables near the windows are good, usually free before 3pm.",
+                10);
+        Message anuLibraryReply = addComment(anuLibrary, memberViewer, null, now - minutes(20),
+                zh ? "如果要录音，建议直接订 Marie Reay 的小房间。" : "If you need to record, book a small room in Marie Reay instead.",
+                12);
+        addComment(anuLibrary, uxPilot, anuLibraryReply, now - minutes(18),
+                zh ? "对，Marie Reay 隔音明显好很多。" : "Yep, Marie Reay has much better sound isolation.",
+                6);
+
+        Post anuAiNotes = createForumPost(
+                FORUM_ANU,
+                treeSage,
+                zh ? "用 AI 整理 lecture notes 会不会太依赖？" : "Is using AI to clean lecture notes making me too dependent?",
+                zh
+                        ? "我会把 lecture transcript 丢给 AI 生成重点，但担心自己只是看总结，没有真正理解。你们怎么平衡效率和学习质量？"
+                        : "I paste lecture transcripts into AI to extract key points, but I'm worried I'm just reading summaries instead of actually learning. How do you balance speed and understanding?",
+                now - minutes(24),
+                29
+        );
+        POST_CATEGORIES.put(anuAiNotes.id, "AI");
+        addComment(anuAiNotes, compSurvivor, null, now - minutes(19),
+                zh ? "我会先自己写一版，再让 AI 找遗漏，这样不会完全被带着走。" : "I write my own notes first, then ask AI to find gaps. That keeps me from being carried by it.",
+                17);
+        addComment(anuAiNotes, quacEnjoyer, null, now - minutes(16),
+                zh ? "让 AI 出 quiz 比让它总结更有用，答不上来就说明还没懂。" : "AI-generated quizzes are more useful than summaries. If you can't answer them, you don't understand it yet.",
+                15);
+
+        Post unswSociety = createForumPost(
+                FORUM_UNSW,
+                deadlineVictim,
+                zh ? "社团招新摊位太多了，怎么选才不踩雷？" : "Too many society stalls — how do you pick without wasting time?",
+                zh
+                        ? "O-Week 逛了一圈感觉每个社团都说自己很 active。有没有判断一个社团是不是真的有活动的方法？"
+                        : "Walked through O-Week and every society claims to be super active. Any way to tell which ones actually run events?",
+                now - minutes(32),
+                20
+        );
+        POST_CATEGORIES.put(unswSociety.id, zh ? "社交" : "Social");
+        addComment(unswSociety, uxPilot, null, now - minutes(27),
+                zh ? "看他们最近三个月 Instagram 有没有真实活动照片，比看宣传语靠谱。" : "Check whether their Instagram has real event photos from the last three months.",
+                11);
+        addComment(unswSociety, studyBuddy, null, now - minutes(25),
+                zh ? "先加 Discord，不活跃的群一眼就看出来。" : "Join the Discord first. Dead societies are obvious immediately.",
+                9);
+
+        Post unswAiAssignment = createForumPost(
+                FORUM_UNSW,
+                lateCoder,
+                zh ? "作业允许用 AI，但 citation 到底怎么写？" : "Assignment allows AI, but how exactly should we cite it?",
+                zh
+                        ? "课程说明说可以用 AI 辅助 debug 和 brainstorming，但必须 disclose。有没有人知道标准写法？"
+                        : "The course says AI is allowed for debugging and brainstorming, but must be disclosed. Does anyone know the clean format?",
+                now - minutes(29),
+                26
+        );
+        POST_CATEGORIES.put(unswAiAssignment.id, "AI");
+        Message unswAiReply = addComment(unswAiAssignment, adminViewer, null, now - minutes(23),
+                zh ? "写清楚工具、用途、你自己修改了什么，别把 AI 输出当最终答案。" : "State the tool, what you used it for, and what you changed yourself. Don't submit raw AI output.",
+                18);
+        addComment(unswAiAssignment, memberViewer, unswAiReply, now - minutes(21),
+                zh ? "这样写比只贴一句 ChatGPT assisted 清楚很多。" : "That's much clearer than just writing ChatGPT assisted.",
+                7);
+
+        Post usydCommute = createForumPost(
+                FORUM_USYD,
+                labPartner,
+                zh ? "Redfern 到校这段路晚上安全吗？" : "Is the walk from Redfern to campus safe at night?",
+                zh
+                        ? "最近晚上课结束比较晚，想问问大家从 Redfern 走回校园感觉怎么样？有没有更推荐的路线？"
+                        : "My classes finish late this semester. How does the Redfern walk feel at night, and is there a better route?",
+                now - minutes(30),
+                27
+        );
+        POST_CATEGORIES.put(usydCommute.id, zh ? "生活" : "Life");
+        addComment(usydCommute, anuSleepDeprived, null, now - minutes(24),
+                zh ? "主路人很多还可以，别走太偏的小巷。" : "The main road is usually fine because there are people around. Avoid the side streets.",
+                13);
+        addComment(usydCommute, treeSage, null, now - minutes(21),
+                zh ? "晚于十点我会坐 bus 到 closer stop，省心一点。" : "After 10pm I take the bus to a closer stop. Less stress.",
+                10);
+
+        Post usydTutorial = createForumPost(
+                FORUM_USYD,
+                studyBuddy,
+                zh ? "tutorial 不说话会影响 participation 分吗？" : "Will staying quiet in tutorials hurt participation marks?",
+                zh
+                        ? "我每周都有去 tutorial，也做了题，但真的不太会主动发言。老师会看出席和小组讨论，还是必须举手回答？"
+                        : "I attend every tutorial and do the prep, but I don't really speak up. Do tutors count attendance and group work, or do I need to answer out loud?",
+                now - minutes(27),
+                24
+        );
+        POST_CATEGORIES.put(usydTutorial.id, zh ? "学习" : "Study");
+        Message usydTutReply = addComment(usydTutorial, uxPilot, null, now - minutes(20),
+                zh ? "可以课后问 tutor 一个问题，也算很好的参与。" : "Ask the tutor one question after class. That usually counts as solid participation.",
+                14);
+        addComment(usydTutorial, deadlineVictim, usydTutReply, now - minutes(18),
+                zh ? "我也是这样，比当众发言压力小很多。" : "Same. Much less stressful than speaking in front of everyone.",
+                6);
+
+        Post umHousing = createForumPost(
+                FORUM_UM,
+                compSurvivor,
+                zh ? "校外租房通勤多久算可以接受？" : "How long is too long for an off-campus commute?",
+                zh
+                        ? "看中一个房子价格还行，但到学校单程要 45 分钟。大家觉得这个距离会不会太累？"
+                        : "Found a place with decent rent, but it's 45 minutes each way to campus. Is that too much long-term?",
+                now - minutes(31),
+                22
+        );
+        POST_CATEGORIES.put(umHousing.id, zh ? "生活" : "Life");
+        addComment(umHousing, labPartner, null, now - minutes(26),
+                zh ? "45 分钟还能接受，但最好是一趟车直达，换乘会很消耗。" : "45 minutes is okay if it's one direct trip. Transfers make it exhausting.",
+                12);
+        addComment(umHousing, quacEnjoyer, null, now - minutes(24),
+                zh ? "算上早八和下雨天，你会更想住近一点。" : "Factor in 8am classes and rainy days. You'll want to be closer.",
+                11);
+
+        Post umPresentation = createForumPost(
+                FORUM_UM,
+                memberViewer,
+                zh ? "presentation 开场怎么说比较自然？" : "How do you start a presentation without sounding awkward?",
+                zh
+                        ? "每次开头都只会说 hi everyone today we will talk about... 感觉很僵。有没有更自然的开场方式？"
+                        : "Every presentation I start with hi everyone today we will talk about... and it feels stiff. Any smoother openings?",
+                now - minutes(23),
+                18
+        );
+        POST_CATEGORIES.put(umPresentation.id, zh ? "学习" : "Study");
+        addComment(umPresentation, treeSage, null, now - minutes(17),
+                zh ? "先抛一个问题，再说你们会回答这个问题，听众会更容易进入。" : "Open with a question, then say your talk will answer it. Easier for the audience to follow.",
+                9);
+        addComment(umPresentation, adminViewer, null, now - minutes(14),
+                zh ? "别背太满，第一句话背熟，后面看关键词就好。" : "Don't memorize everything. Lock in the first sentence, then speak from keywords.",
+                8);
+
+        Post anuCourseSwap = createForumPost(
+                FORUM_ANU,
+                deadlineVictim,
+                zh ? "第二周换课还来得及吗？" : "Is week 2 too late to swap courses?",
+                zh
+                        ? "现在这门课 workload 比想象中重很多，想换到另一门选修。但已经第二周了，担心 tutorial 和小测跟不上。有人试过这个时间点换课吗？"
+                        : "This course workload is much heavier than I expected and I want to swap into another elective. It's already week 2 though, so I'm worried about tutorials and quizzes. Has anyone done this?",
+                now - minutes(13),
+                21
+        );
+        POST_CATEGORIES.put(anuCourseSwap.id, zh ? "学习" : "Study");
+        Message anuSwapReply = addComment(anuCourseSwap, studyBuddy, null, now - minutes(11),
+                zh ? "第二周还可以，先邮件问 course convenor 能不能补 tutorial 记录。" : "Week 2 is still okay. Email the course convenor and ask whether tutorial records can be caught up.",
+                12);
+        addComment(anuCourseSwap, adminViewer, anuSwapReply, now - minutes(9),
+                zh ? "也记得看 census date，别拖到退课还要付费。" : "Also check the census date so you don't get charged for a course you drop.",
+                8);
+
+        Post anuLostCard = createForumPost(
+                FORUM_ANU,
+                anuSleepDeprived,
+                zh ? "有人在 Kambri 捡到学生卡吗？" : "Has anyone found a student card around Kambri?",
+                zh
+                        ? "今天中午在 Kambri 吃饭之后发现学生卡不见了，可能掉在座位或者草坪附近。名字首字母 M，如果有人看到麻烦告诉我。"
+                        : "Lost my student card after lunch at Kambri today, probably near the seating area or grass. Initial M. Please let me know if you spotted it.",
+                now - minutes(12),
+                16
+        );
+        POST_CATEGORIES.put(anuLostCard.id, zh ? "生活" : "Life");
+        addComment(anuLostCard, labPartner, null, now - minutes(10),
+                zh ? "可以问一下 Kambri information desk，学生卡经常会被送过去。" : "Check the Kambri information desk. Student cards often get handed in there.",
+                9);
+        addComment(anuLostCard, memberViewer, null, now - minutes(8),
+                zh ? "我刚经过草坪没看到，不过帮你留意。" : "I just walked past the lawn and didn't see it, but I'll keep an eye out.",
+                5);
+
+        Post anuHackathonTeam = createForumPost(
+                FORUM_ANU,
+                uxPilot,
+                zh ? "周末 hackathon 缺一个会做 UI 的队友" : "Weekend hackathon team needs one UI person",
+                zh
+                        ? "我们现在有两个后端和一个做数据的，缺一个能把 demo 页面快速做顺的人。不要求很强，能一起熬过周末就行。"
+                        : "We have two backend people and one data person, but need someone who can make the demo UI feel coherent. No need to be elite, just willing to build through the weekend.",
+                now - minutes(10),
+                25
+        );
+        POST_CATEGORIES.put(anuHackathonTeam.id, zh ? "社交" : "Social");
+        addComment(anuHackathonTeam, treeSage, null, now - minutes(7),
+                zh ? "我可以帮一点设计系统和文案，但周日晚上前要留时间复习。" : "I can help with design system and copy, but need Sunday night free for revision.",
+                11);
+        addComment(anuHackathonTeam, quacEnjoyer, null, now - minutes(6),
+                zh ? "如果需要 pitch deck 我也能补几页。" : "I can also help with a few pitch deck slides if needed.",
+                7);
+
+        Post unswLibrarySeats = createForumPost(
+                FORUM_UNSW,
+                labPartner,
+                zh ? "Main Library 早上几点去才有座？" : "What time do you need to reach Main Library to get a seat?",
+                zh
+                        ? "这周每次十点到都已经很满了。想问 exam season 期间大家一般几点去占座？有没有不那么卷的楼层？"
+                        : "Every time I arrive at 10 this week it's already packed. During exam season, when do people usually get seats? Any less intense floors?",
+                now - minutes(12),
+                23
+        );
+        POST_CATEGORIES.put(unswLibrarySeats.id, zh ? "期末" : "Finals");
+        addComment(unswLibrarySeats, compSurvivor, null, now - minutes(9),
+                zh ? "八点半前基本稳，十点之后只能靠运气。" : "Before 8:30 is pretty safe. After 10 it's pure luck.",
+                13);
+        addComment(unswLibrarySeats, deadlineVictim, null, now - minutes(7),
+                zh ? "Law Library 人少一点，但插座位置不多。" : "Law Library is quieter, but there aren't many power outlets.",
+                8);
+
+        Post unswGroupProject = createForumPost(
+                FORUM_UNSW,
+                quacEnjoyer,
+                zh ? "小组作业有人完全不回消息怎么办？" : "What do you do when a group member never replies?",
+                zh
+                        ? "我们小组有一个人已经三天没回 Discord 了，deadline 又快到了。现在直接和 tutor 说会不会显得太早？"
+                        : "One person in our group hasn't replied on Discord for three days and the deadline is close. Is it too early to tell the tutor?",
+                now - minutes(11),
+                27
+        );
+        POST_CATEGORIES.put(unswGroupProject.id, zh ? "学习" : "Study");
+        Message unswGroupReply = addComment(unswGroupProject, adminViewer, null, now - minutes(8),
+                zh ? "先在群里明确分工和截止时间，截图保存，再邮件 tutor。" : "Post clear tasks and deadlines in the group chat, keep screenshots, then email the tutor.",
+                16);
+        addComment(unswGroupProject, uxPilot, unswGroupReply, now - minutes(6),
+                zh ? "对，证据越清楚 tutor 越容易处理。" : "Exactly. Clear evidence makes it much easier for the tutor to handle.",
+                6);
+
+        Post unswCheapLunch = createForumPost(
+                FORUM_UNSW,
+                memberViewer,
+                zh ? "校园附近 $10 以下午饭还有吗？" : "Does sub-$10 lunch still exist near campus?",
+                zh
+                        ? "最近感觉吃饭越来越贵，想找一些不用走太远、十刀以内能吃饱的选择。欢迎推荐隐藏菜单。"
+                        : "Food keeps getting more expensive. Looking for places within walking distance where you can still get full under $10. Hidden menu tips welcome.",
+                now - minutes(9),
+                19
+        );
+        POST_CATEGORIES.put(unswCheapLunch.id, zh ? "生活" : "Life");
+        addComment(unswCheapLunch, studyBuddy, null, now - minutes(6),
+                zh ? "Mathews 附近有家饭团，$8.5 一个很顶。" : "There's an onigiri place near Mathews. $8.50 and surprisingly filling.",
+                10);
+        addComment(unswCheapLunch, anuSleepDeprived, null, now - minutes(5),
+                zh ? "Aldi 面包加 tuna 是我的贫穷套餐。" : "Aldi bread plus tuna is my budget survival combo.",
+                9);
+
+        Post usydClubFair = createForumPost(
+                FORUM_USYD,
+                lateCoder,
+                zh ? "社团 fair 哪些摊位值得排队？" : "Which club fair stalls are actually worth lining up for?",
+                zh
+                        ? "排了二十分钟只拿到一张 flyer 有点心碎。有没有活动多、认识人也容易的社团推荐？"
+                        : "Queued twenty minutes and only got a flyer, mildly tragic. Any societies with real events and easy ways to meet people?",
+                now - minutes(12),
+                22
+        );
+        POST_CATEGORIES.put(usydClubFair.id, zh ? "社交" : "Social");
+        addComment(usydClubFair, treeSage, null, now - minutes(9),
+                zh ? "摄影社不错，活动频率高，新人也容易加入。" : "Photography society is good: frequent events and beginner-friendly.",
+                12);
+        addComment(usydClubFair, memberViewer, null, now - minutes(7),
+                zh ? "语言交换社很轻松，第一次去也不会尴尬。" : "Language exchange society is very chill, not awkward even on the first visit.",
+                8);
+
+        Post usydAiPolicy = createForumPost(
+                FORUM_USYD,
+                adminViewer,
+                zh ? "USYD 的 AI disclosure 现在到底多严格？" : "How strict is USYD's AI disclosure now?",
+                zh
+                        ? "有的课说可以用，有的课又写得很模糊。大家有没有见过比较清楚的 disclosure 模板？"
+                        : "Some courses allow it, some write it vaguely. Has anyone seen a clear disclosure template that tutors actually accept?",
+                now - minutes(10),
+                28
+        );
+        POST_CATEGORIES.put(usydAiPolicy.id, "AI");
+        addComment(usydAiPolicy, studyBuddy, null, now - minutes(8),
+                zh ? "我一般写工具名、日期、用途，再说明最终内容由自己改写。" : "I list the tool, date, purpose, and state that the final content was rewritten by me.",
+                15);
+        Message usydAiPolicyReply = addComment(usydAiPolicy, compSurvivor, null, now - minutes(6),
+                zh ? "最好别把 prompt 全贴上去，太占篇幅了。" : "I wouldn't paste the full prompts unless they ask. It takes too much space.",
+                9);
+        addComment(usydAiPolicy, uxPilot, usydAiPolicyReply, now - minutes(5),
+                zh ? "摘要式 disclosure 看起来更专业。" : "A concise disclosure looks more professional.",
+                5);
+
+        Post usydMorningClass = createForumPost(
+                FORUM_USYD,
+                deadlineVictim,
+                zh ? "早八课怎么保持清醒？" : "How do you stay awake in 8am lectures?",
+                zh
+                        ? "我已经连续两周在 lecture 中间断片了。咖啡也救不了，求一些现实可行的方法。"
+                        : "I've zoned out halfway through lecture two weeks in a row. Coffee isn't saving me. Any realistic tips?",
+                now - minutes(8),
+                20
+        );
+        POST_CATEGORIES.put(usydMorningClass.id, zh ? "生活" : "Life");
+        addComment(usydMorningClass, labPartner, null, now - minutes(6),
+                zh ? "前一天晚上把早餐准备好，早上少做一个决定会轻松很多。" : "Prep breakfast the night before. One less decision in the morning helps a lot.",
+                11);
+        addComment(usydMorningClass, quacEnjoyer, null, now - minutes(4),
+                zh ? "坐前排，困了也不好意思睡。" : "Sit in the front row. Shame is surprisingly effective.",
+                13);
+
+        Post umClubSports = createForumPost(
+                FORUM_UM,
+                labPartner,
+                zh ? "想参加运动社团但完全没基础可以吗？" : "Can total beginners join sports clubs?",
+                zh
+                        ? "想试试羽毛球或者攀岩，但之前几乎没玩过。社团会不会默认大家都已经很会？"
+                        : "Thinking of trying badminton or climbing, but I've barely done either. Do clubs expect you to already be good?",
+                now - minutes(12),
+                21
+        );
+        POST_CATEGORIES.put(umClubSports.id, zh ? "社交" : "Social");
+        addComment(umClubSports, memberViewer, null, now - minutes(9),
+                zh ? "羽毛球社有 beginner night，很友好。" : "Badminton club has beginner nights and they're very friendly.",
+                12);
+        addComment(umClubSports, uxPilot, null, now - minutes(7),
+                zh ? "攀岩第一次去会教安全动作，不用担心。" : "Climbing teaches safety basics on your first visit. Don't worry.",
+                9);
+
+        Post umExamPlan = createForumPost(
+                FORUM_UM,
+                anuSleepDeprived,
+                zh ? "三门期末挤在四天内怎么排复习？" : "Three finals in four days — how would you plan revision?",
+                zh
+                        ? "时间表刚出，三门课几乎挤在一起。现在有点不知道先复习哪门，怕每门都只看一半。"
+                        : "Timetable just dropped and three exams are basically stacked together. Not sure what to revise first without half-studying everything.",
+                now - minutes(10),
+                26
+        );
+        POST_CATEGORIES.put(umExamPlan.id, zh ? "期末" : "Finals");
+        Message umExamReply = addComment(umExamPlan, treeSage, null, now - minutes(8),
+                zh ? "先按分数权重和薄弱程度排，不要平均分时间。" : "Rank by weighting and weakness. Don't split time evenly.",
+                15);
+        addComment(umExamPlan, adminViewer, umExamReply, now - minutes(6),
+                zh ? "每天最后留半小时复盘错题，避免重复犯错。" : "Reserve 30 minutes daily to review mistakes so you don't repeat them.",
+                8);
+
+        Post umCampusApp = createForumPost(
+                FORUM_UM,
+                lateCoder,
+                zh ? "学校 app 的课表提醒总是晚五分钟" : "Campus app timetable alerts are always five minutes late",
+                zh
+                        ? "已经两次因为提醒延迟差点迟到。有没有办法同步到 Google Calendar，或者大家都用什么替代方案？"
+                        : "Twice now the alert came late enough that I nearly missed class. Is there a way to sync it to Google Calendar, or what do people use instead?",
+                now - minutes(8),
+                17
+        );
+        POST_CATEGORIES.put(umCampusApp.id, "AI");
+        addComment(umCampusApp, compSurvivor, null, now - minutes(5),
+                zh ? "我手动导入 Google Calendar，再提前十分钟提醒。" : "I manually add classes to Google Calendar with a 10-minute alert.",
+                10);
+        addComment(umCampusApp, studyBuddy, null, now - minutes(3),
+                zh ? "如果能做自动同步，这其实是个很好的小项目。" : "Automatic sync would actually be a great small project.",
+                7);
     }
 
     private static String drawableImageUri(int drawableResId) {
